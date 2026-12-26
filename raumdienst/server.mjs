@@ -1,7 +1,7 @@
 // Kleiner Raumdienst für das KI-Berufs-Puzzle: Schüler:innen schicken ihren Klassencode in einen Raum,
 // die Lehrkraft sieht alle Codes live. Keine Namen, keine Konten, Räume verfallen nach 24 h.
 // Dazu eine dauerhafte, anonyme Statistik: Wie haben alle anderen eine Aufgabe sortiert, und mit welcher
-// vorgegebenen Begründung? Gespeichert wird pro Browser (gehashte Zufalls-ID) nur Zuordnung + Begründungs-ID.
+// vorgegebenen Begründung? Gespeichert werden nur Summen pro Aufgabe, keine Geräte-ID und kein Zeitpunkt.
 // Läuft ohne Abhängigkeiten (Node >= 18). Start: PORT=3070 node server.mjs
 import http from "node:http";
 import crypto from "node:crypto";
@@ -66,23 +66,71 @@ const GRUENDE = new Set([
 ]);
 const TASK_RE = /^[a-z0-9-]{1,40}$/;
 const MAX_TASKS = 40;
-const MAX_SUBS_PRO_EINHEIT = 50000;
+const MAX_EINHEITEN = 2000;
 
-/** @type {Map<string, Map<string, {z: Record<string,"k"|"m">, g: Record<string,string>, t: number}>>} */
+/** @typedef {{ki:number, mensch:number, gruende: Record<string, number>}} Summe */
+/** @typedef {{z: Record<string,"k"|"m">, g: Record<string,string>}} Einsendung */
+/** @type {Map<string, {n:number, tasks: Record<string, Summe>}>} */
 const stats = new Map();
+
+/** Zählt eine Einsendung dazu (um = 1) oder nimmt sie wieder heraus (um = -1). Unter 0 geht keine Summe. */
+const zaehle = (summen, { z, g }, um) => {
+  for (const [tid, v] of Object.entries(z)) {
+    if (!Object.hasOwn(summen.tasks, tid)) {
+      if (um < 0 || Object.keys(summen.tasks).length >= MAX_TASKS) continue;
+      summen.tasks[tid] = { ki: 0, mensch: 0, gruende: {} };
+    }
+    const t = summen.tasks[tid];
+    const seite = v === "k" ? "ki" : "mensch";
+    t[seite] = Math.max(0, t[seite] + um);
+    if (g[tid]) t.gruende[g[tid]] = Math.max(0, (t.gruende[g[tid]] || 0) + um);
+  }
+};
+
+/** Lässt nur gültige Zuordnungen und passende Begründungen durch. */
+const pruefe = (roh) => {
+  const z = {};
+  const g = {};
+  if (roh?.z && typeof roh.z === "object") {
+    for (const [tid, v] of Object.entries(roh.z).slice(0, MAX_TASKS)) {
+      if (TASK_RE.test(tid) && (v === "k" || v === "m")) z[tid] = v;
+    }
+  }
+  if (roh?.g && typeof roh.g === "object") {
+    for (const [tid, v] of Object.entries(roh.g).slice(0, MAX_TASKS)) {
+      // Begründung muss zur gewählten Seite passen (k- zu KI, m- zu Mensch).
+      if (Object.hasOwn(z, tid) && GRUENDE.has(v) && v[0] === z[tid]) g[tid] = v;
+    }
+  }
+  return { z, g };
+};
+
+let alteStatistik = false;
 try {
   const raw = JSON.parse(fs.readFileSync(STATS_FILE, "utf8"));
-  for (const [einheit, subs] of Object.entries(raw)) stats.set(einheit, new Map(Object.entries(subs)));
-} catch {
-  /* erster Start */
+  for (const [einheit, wert] of Object.entries(raw)) {
+    if (typeof wert.n === "number") {
+      stats.set(einheit, wert);
+      continue;
+    }
+    // Früher stand hier eine Zeile pro Gerät (gehashte ID, Antworten, Zeitpunkt). Davon bleiben nur die Summen.
+    alteStatistik = true;
+    const summen = { n: 0, tasks: {} };
+    for (const einsendung of Object.values(wert)) {
+      summen.n += 1;
+      zaehle(summen, pruefe(einsendung), 1);
+    }
+    stats.set(einheit, summen);
+  }
+} catch (e) {
+  // Eine kaputte Datei nicht stillschweigend überschreiben, sonst wären alle Summen weg.
+  if (e.code !== "ENOENT") throw e;
 }
 let statsDirty = false;
 const saveStats = (sync = false) => {
   if (!statsDirty) return;
   statsDirty = false;
-  const out = {};
-  for (const [einheit, subs] of stats) out[einheit] = Object.fromEntries(subs);
-  const json = JSON.stringify(out);
+  const json = JSON.stringify(Object.fromEntries(stats));
   // Erst in eine Temp-Datei, dann umbenennen: Ein Absturz mitten im Schreiben zerstört die Statistik nicht.
   const tmp = `${STATS_FILE}.tmp`;
   try {
@@ -96,34 +144,15 @@ const saveStats = (sync = false) => {
     console.error("stats save failed", e.message);
   }
 };
+if (alteStatistik) {
+  // Sofort umschreiben, damit die alten Geräte-IDs nicht länger auf der Platte liegen.
+  statsDirty = true;
+  saveStats(true);
+}
 setInterval(saveStats, 30 * 1000).unref();
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => (saveStats(true), save(), process.exit(0)));
 
-/** Aggregat-Cache pro Einheit, wird bei jeder neuen Einsendung verworfen. */
-const aggCache = new Map();
-const aggregat = (einheit) => {
-  if (aggCache.has(einheit)) return aggCache.get(einheit);
-  const subs = stats.get(einheit);
-  /** @type {Record<string, {ki:number, mensch:number, gruende: Record<string, number>}>} */
-  const tasks = {};
-  if (subs) {
-    for (const sub of subs.values()) {
-      for (const [tid, z] of Object.entries(sub.z)) {
-        const t = (tasks[tid] ||= { ki: 0, mensch: 0, gruende: {} });
-        if (z === "k") t.ki += 1;
-        else t.mensch += 1;
-      }
-      for (const [tid, g] of Object.entries(sub.g)) {
-        const t = tasks[tid];
-        if (t) t.gruende[g] = (t.gruende[g] || 0) + 1;
-      }
-    }
-  }
-  const out = { n: subs ? subs.size : 0, tasks };
-  aggCache.set(einheit, out);
-  return out;
-};
-const hashId = (id) => crypto.createHash("sha256").update(`berufs-puzzle:${id}`).digest("hex").slice(0, 24);
+const summenVon = (einheit) => stats.get(einheit) ?? { n: 0, tasks: {} };
 
 const hits = new Map();
 const limited = (ip, key, max, windowMs) => {
@@ -159,7 +188,7 @@ const readBody = (req) =>
     let data = "";
     req.on("data", (c) => {
       data += c;
-      if (data.length > 4096) req.destroy();
+      if (data.length > 16384) req.destroy();
     });
     req.on("end", () => {
       try {
@@ -198,33 +227,25 @@ http
     if (parts[0] === "statistik" && parts.length === 2) {
       const einheit = parts[1];
       if (!FOKUS_RE.test(einheit)) return send(res, 400, { error: "ungültige Einheit" }, origin);
-      if (req.method === "GET") return send(res, 200, aggregat(einheit), origin);
+      if (req.method === "GET") return send(res, 200, summenVon(einheit), origin);
       if (req.method === "POST") {
         if (limited(ip, "stats", 120, 10 * 60 * 1000)) return send(res, 429, { error: "zu schnell" }, origin);
         const body = await readBody(req);
-        const clientId = String(body.clientId || "").slice(0, 40);
-        if (!clientId || typeof body.z !== "object" || !body.z) return send(res, 400, { error: "ungültig" }, origin);
-        const z = {};
-        for (const [tid, v] of Object.entries(body.z).slice(0, MAX_TASKS)) {
-          if (TASK_RE.test(tid) && (v === "k" || v === "m")) z[tid] = v;
+        const neu = pruefe(body);
+        if (Object.keys(neu.z).length === 0) return send(res, 400, { error: "keine Zuordnung" }, origin);
+        // Der Browser merkt sich selbst, was er zuletzt geschickt hat, und schickt es als „vorher“ mit.
+        // So ersetzt ein zweiter Versuch den ersten, ohne dass der Server jemanden wiedererkennen muss.
+        const vorher = pruefe(body.vorher);
+        let summen = stats.get(einheit);
+        if (!summen) {
+          if (stats.size >= MAX_EINHEITEN) return send(res, 503, { error: "Dienst ist voll" }, origin);
+          stats.set(einheit, (summen = { n: 0, tasks: {} }));
         }
-        const g = {};
-        if (body.g && typeof body.g === "object") {
-          for (const [tid, v] of Object.entries(body.g).slice(0, MAX_TASKS)) {
-            // Begründung muss zur gewählten Seite passen (k- zu KI, m- zu Mensch).
-            if (z[tid] && GRUENDE.has(v) && v[0] === z[tid]) g[tid] = v;
-          }
-        }
-        if (Object.keys(z).length === 0) return send(res, 400, { error: "keine Zuordnung" }, origin);
-        let subs = stats.get(einheit);
-        if (!subs) stats.set(einheit, (subs = new Map()));
-        const key = hashId(clientId);
-        subs.delete(key); // neu einfügen, damit die Reihenfolge = zuletzt aktiv
-        subs.set(key, { z, g, t: Date.now() });
-        if (subs.size > MAX_SUBS_PRO_EINHEIT) subs.delete(subs.keys().next().value);
-        aggCache.delete(einheit);
+        if (Object.keys(vorher.z).length > 0 && summen.n > 0) zaehle(summen, vorher, -1);
+        else summen.n += 1;
+        zaehle(summen, neu, 1);
         statsDirty = true;
-        return send(res, 200, aggregat(einheit), origin);
+        return send(res, 200, summen, origin);
       }
     }
 
@@ -269,7 +290,7 @@ http
     const room = rooms.get((parts[1] || "").toUpperCase());
     if (!room) return send(res, 404, { error: "Raum nicht gefunden oder abgelaufen" }, origin);
 
-    // Schüler:in schickt Klassencode. clientId = zufällige ID aus dem Browser, damit erneutes Senden desselben Berufs ersetzt statt verdoppelt.
+    // Schüler:in schickt Klassencode. clientId = Zufallsnummer nur für diesen Raum, damit erneutes Senden desselben Berufs ersetzt statt verdoppelt.
     if (req.method === "POST" && parts[2] === "codes") {
       if (limited(ip, "submit", 60, 10 * 60 * 1000)) return send(res, 429, { error: "zu schnell" }, origin);
       const body = await readBody(req);

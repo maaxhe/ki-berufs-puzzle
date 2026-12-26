@@ -274,7 +274,7 @@ export default function KlasseAuswertung() {
           <>
             <p className="mt-1 font-prose text-[0.95rem] text-ink-2">
               Erstelle einen Raum: Die Klasse scannt den QR-Code, schickt ihre Ergebnisse automatisch und du siehst sie live.
-              Gespeichert werden die Zuordnung und eine zufällige Geräte-ID, keine Namen.
+              Gespeichert werden die Zuordnung und eine Zufallsnummer, die nur für diesen Raum gilt. Keine Namen.
             </p>
             <button
               type="button"

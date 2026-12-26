@@ -11,17 +11,21 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
-/** Zufällige ID pro Browser, damit erneutes Senden den Code ersetzt statt zu verdoppeln. */
-export function clientId(): string {
+/**
+ * Zufallsnummer für genau einen Raum, damit erneutes Senden den Code ersetzt statt zu verdoppeln.
+ * Jeder Raum bekommt eine neue, damit sich ein Gerät nicht über mehrere Räume wiedererkennen lässt.
+ */
+function raumNummer(raum: string): string {
+  const neu = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) => n.toString(36)).join("");
   try {
-    let id = localStorage.getItem("raum-client-id");
-    if (!id) {
-      id = Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem("raum-client-id", id);
-    }
-    return id;
+    localStorage.removeItem("raum-client-id"); // frühere Nummer, die für alle Räume galt
+    const gemerkt = JSON.parse(localStorage.getItem("raum-nummer") ?? "null") as { raum: string; nummer: string } | null;
+    if (gemerkt?.raum === raum) return gemerkt.nummer;
+    const nummer = neu();
+    localStorage.setItem("raum-nummer", JSON.stringify({ raum, nummer }));
+    return nummer;
   } catch {
-    return Math.random().toString(36).slice(2);
+    return neu();
   }
 }
 
@@ -33,11 +37,13 @@ export const raumApi = {
       method: "POST",
       body: JSON.stringify({ passwort }),
     }),
-  senden: (raum: string, code: string) =>
-    call<{ ok: true }>(`/raeume/${encodeURIComponent(raum.trim().toUpperCase())}/codes`, {
+  senden: (raum: string, code: string) => {
+    const r = raum.trim().toUpperCase();
+    return call<{ ok: true }>(`/raeume/${encodeURIComponent(r)}/codes`, {
       method: "POST",
-      body: JSON.stringify({ code, clientId: clientId() }),
-    }),
+      body: JSON.stringify({ code, clientId: raumNummer(r) }),
+    });
+  },
   codes: (raum: string, hostKey: string) =>
     call<{ codes: string[]; count: number }>(`/raeume/${encodeURIComponent(raum)}/codes`, {
       headers: { "X-Host-Key": hostKey },
