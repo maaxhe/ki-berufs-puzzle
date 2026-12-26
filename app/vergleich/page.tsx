@@ -6,7 +6,7 @@ import { STUFE_TEXT } from "@/types";
 import Disclaimer from "@/components/Disclaimer";
 
 export const metadata: Metadata = {
-  title: "Berufe im Vergleich – KI-Berufs-Puzzle",
+  title: "Berufe im Vergleich | KI-Berufs-Puzzle",
   description:
     "Alle Berufe sortiert danach, wie stark das Modell ihre Aufgaben heute der KI zutraut.",
 };

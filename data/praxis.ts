@@ -172,7 +172,7 @@ export const praxisBeispiele: PraxisBeispiel[] = [
   {
     id: "lkw-fernride-teleoperation",
     kategorie: "verkehr",
-    titel: "Lkw ohne Fahrer an Bord – gesteuert aus der Ferne",
+    titel: "Lkw ohne Fahrer an Bord, gesteuert aus der Ferne",
     berufSlug: "berufskraftfahrer",
     studiengangSlugs: ["maschinenbau"],
     berufTitel: "Berufskraftfahrer:in",

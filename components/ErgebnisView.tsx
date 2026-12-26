@@ -159,7 +159,7 @@ export default function ErgebnisView({
       return `${marker} ${task.title}: du „${deine ? ZONE_TEXT[deine] : "—"}“, Modell „${ZONE_TEXT[modell]}“. ${konfidenzLabel(task.kiEignung)}`;
     });
     return [
-      `${appTitel} – ${beruf.title}`,
+      `${appTitel}: ${beruf.title}`,
       `${richtig} von ${eindeutig} eindeutigen Aufgaben stimmten mit dem Modell überein (${genauigkeit}%).` +
         (grenzfaelle > 0
           ? ` ${
@@ -231,7 +231,7 @@ export default function ErgebnisView({
       bild = null;
     }
 
-    const titel = `${appTitel} – ${beruf.title}`;
+    const titel = `${appTitel}: ${beruf.title}`;
 
     if (bild) {
       const datei = new File([bild], `ki-berufs-puzzle-${beruf.slug}.png`, {

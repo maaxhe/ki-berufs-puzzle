@@ -19,9 +19,9 @@ export async function generateMetadata({
   const { studiengang: slug } = await params;
   const studiengang = getStudiengang(slug);
   if (!studiengang)
-    return { title: "Studiengang nicht gefunden – KI-Studiengänge-Puzzle" };
+    return { title: "Studiengang nicht gefunden | KI-Studiengänge-Puzzle" };
   return {
-    title: `${studiengang.title} – KI-Studiengänge-Puzzle`,
+    title: `${studiengang.title} | KI-Studiengänge-Puzzle`,
     description: `${studiengang.shortDescription} Ordne die typischen Aufgaben von ${studiengang.title} zu: Was übernimmt KI, was bleibt menschlich?`,
     alternates: { canonical: `/studium/${studiengang.slug}` },
   };

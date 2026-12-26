@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { SITE_URL } from "@/lib/site";
 
 export const alt =
-  "KI-Berufs-Puzzle – Was kann KI in deinem Beruf, und was bleibt menschlich?";
+  "KI-Berufs-Puzzle: Was kann KI in deinem Beruf, und was bleibt menschlich?";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

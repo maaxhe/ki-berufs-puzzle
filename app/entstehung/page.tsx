@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Wie dieses Tool entstanden ist – KI-Berufs-Puzzle",
+  title: "Wie dieses Tool entstanden ist | KI-Berufs-Puzzle",
   description:
     "Gebaut mit Claude Code in einigen Wochen. Und was das darüber zeigt, wie man heute mit KI arbeitet.",
 };

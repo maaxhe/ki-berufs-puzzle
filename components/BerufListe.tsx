@@ -85,9 +85,9 @@ export default function BerufListe<K extends string>({
           className="w-full max-w-[26rem] rounded-xl border-2 border-rule bg-paper px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
 
-        <div className="relative -mx-5 sm:mx-0">
+        <div className="relative -mx-4 sm:mx-0">
         <div
-          className="flex gap-2 overflow-x-auto px-5 pb-1 sm:flex-wrap sm:px-0"
+          className="flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:px-0"
           role="group"
           aria-label="Nach Kategorie filtern"
         >

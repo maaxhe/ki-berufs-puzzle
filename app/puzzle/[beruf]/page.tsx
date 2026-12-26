@@ -22,9 +22,9 @@ export async function generateMetadata({
 }: PageProps<"/puzzle/[beruf]">): Promise<Metadata> {
   const { beruf: slug } = await params;
   const beruf = getBeruf(slug);
-  if (!beruf) return { title: "Beruf nicht gefunden – KI-Berufs-Puzzle" };
+  if (!beruf) return { title: "Beruf nicht gefunden | KI-Berufs-Puzzle" };
   return {
-    title: `${beruf.title} – KI-Berufs-Puzzle`,
+    title: `${beruf.title} | KI-Berufs-Puzzle`,
     description: `${beruf.shortDescription} Ordne die Aufgaben selbst zu: Was übernimmt KI, was bleibt menschlich?`,
     alternates: { canonical: `/puzzle/${beruf.slug}` },
   };
