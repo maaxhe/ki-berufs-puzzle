@@ -27,6 +27,11 @@ Die konkreten Vergleichswerte stehen im Tool bei jedem Beruf.
   (`components/KlassencodeBox.tsx`, `lib/klassencode.ts`, nur die Zuordnung,
   keine Namen; Server in `raumdienst/`).
 
+Datenschutz: Die Statistik „Alle bisher“ besteht nur aus Summen pro Aufgabe. Was
+ein Browser zuletzt geschickt hat, merkt er sich selbst und schickt es als
+`vorher` mit, damit ein zweiter Versuch nicht doppelt zählt. Räume verfallen nach
+24 Stunden, und jeder Raum bekommt eine eigene Zufallsnummer.
+
 Aufgaben mit `ueberraschend: true` führen die Faustregel „Verwaltung = KI,
 Beziehung = Mensch“ in die Irre und werden im Ergebnis markiert. Bei
 Studiengängen unterscheidet `kontext` zwischen Studium und Beruf danach.
@@ -37,6 +42,7 @@ Studiengängen unterscheidet `kontext` zwischen Studium und Beruf danach.
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # Produktions-Build
+npm test         # prüft, dass der Raumdienst nur Summen speichert
 ```
 
 Next.js (App Router) · TypeScript · Tailwind CSS · dnd-kit.

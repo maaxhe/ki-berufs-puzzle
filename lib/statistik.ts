@@ -1,10 +1,11 @@
 /**
- * Anonyme Gesamtstatistik: Wie haben alle anderen eine Aufgabe sortiert – und
+ * Anonyme Gesamtstatistik: Wie haben alle anderen eine Aufgabe sortiert, und
  * mit welcher vorgegebenen Begründung? Freitext gibt es bewusst nicht (die
  * Zielgruppe ist minderjährig, es soll nichts moderiert werden müssen).
+ * Der Server speichert nur Summen. Was dieser Browser zuletzt geschickt hat,
+ * merkt er sich selbst und schickt es beim nächsten Mal als „vorher“ mit.
  * Server: raumdienst/server.mjs (/statistik/<b|s>.<slug>).
  */
-import { clientId } from "./raumApi";
 import type { UserZuordnung, Zuordnung } from "@/types";
 
 const BASE = process.env.NEXT_PUBLIC_RAUM_API ?? (process.env.NEXT_PUBLIC_BASE_PATH ? "/jobs-api" : "/raum-api"); // gleiche Herkunft, nginx reicht an den Raumdienst weiter
@@ -58,23 +59,55 @@ export async function ladeStatistik(key: string): Promise<Statistik> {
   return res.json();
 }
 
+interface Einsendung {
+  z: Record<string, "k" | "m">;
+  g: GrundWahl;
+}
+
+/** Ersatz, falls der Browser nichts speichern darf. */
+const zuletztImSpeicher = new Map<string, Einsendung>();
+
+function zuletztGesendet(key: string): Einsendung | null {
+  try {
+    const roh = localStorage.getItem(`gesendet:${key}`);
+    if (roh) return JSON.parse(roh);
+  } catch {
+    /* privates Fenster o. Ä. */
+  }
+  return zuletztImSpeicher.get(key) ?? null;
+}
+
+function merkeGesendet(key: string, einsendung: Einsendung): void {
+  zuletztImSpeicher.set(key, einsendung);
+  try {
+    localStorage.setItem(`gesendet:${key}`, JSON.stringify(einsendung));
+  } catch {
+    /* privates Fenster o. Ä. */
+  }
+}
+
+/** Immer nur eine Einsendung gleichzeitig, sonst zögen zwei schnelle Klicks dasselbe „vorher“ ab. */
+let warteschlange: Promise<unknown> = Promise.resolve();
+
 /** Sendet die eigene Zuordnung (+ Begründungen). Erneutes Senden ersetzt die alte Einsendung. */
-export async function sendeStatistik(
-  key: string,
-  zuordnung: UserZuordnung,
-  gruende: GrundWahl,
-): Promise<Statistik> {
-  const z: Record<string, "k" | "m"> = {};
+export function sendeStatistik(key: string, zuordnung: UserZuordnung, gruende: GrundWahl): Promise<Statistik> {
+  const z: Einsendung["z"] = {};
   for (const [tid, wert] of Object.entries(zuordnung)) {
     if (wert === "ki" || wert === "mensch") z[tid] = wert === "ki" ? "k" : "m";
   }
-  const res = await fetch(`${BASE}/statistik/${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ clientId: clientId(), z, g: gruende }),
-  });
-  if (!res.ok) throw new Error(`Fehler ${res.status}`);
-  return res.json();
+  const senden = async (): Promise<Statistik> => {
+    const res = await fetch(`${BASE}/statistik/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ z, g: gruende, vorher: zuletztGesendet(key) }),
+    });
+    if (!res.ok) throw new Error(`Fehler ${res.status}`);
+    merkeGesendet(key, { z, g: gruende });
+    return res.json();
+  };
+  const ergebnis = warteschlange.then(senden);
+  warteschlange = ergebnis.catch(() => undefined);
+  return ergebnis;
 }
 
 /** Gewählte Begründungen pro Einheit im Browser merken, damit sie nach Neuladen noch markiert sind. */
