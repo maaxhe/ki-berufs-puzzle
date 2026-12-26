@@ -25,7 +25,7 @@ export async function resolve(spec, ctx, next) {
 );
 
 const { berufe } = await import("../data/berufe.ts");
-const { handzeichenLink } = await import("../lib/handzeichen.ts");
+const { altesDeck } = await import("../lib/handzeichen.ts");
 
 const WER = ["Die KI", "Ein Mensch", "Beide zusammen"];
 
@@ -51,7 +51,7 @@ const decks = berufe.map((beruf) => {
   const { frage, rang } = auswahl(beruf.tasks);
   return {
     slug: beruf.slug,
-    link: handzeichenLink(beruf.slug),
+    link: altesDeck(beruf.slug),
     title: `${beruf.title}: Was soll KI machen?`,
     description: `Was soll in diesem Beruf eine KI übernehmen, was ein Mensch? Stimm ab und sieh, wie andere denken. Passend zum KI-Berufs-Puzzle auf coxilab.de/jobs.`,
     slides: [
