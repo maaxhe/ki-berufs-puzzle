@@ -3,7 +3,7 @@ import Link from "next/link";
 import { STANDARD_QUELLEN } from "@/types";
 
 export const metadata: Metadata = {
-  title: "Methodik – KI-Berufs-Puzzle",
+  title: "Methodik | KI-Berufs-Puzzle",
   description:
     "Woher die KI-Werte im KI-Berufs-Puzzle kommen, wie sie zu lesen sind und was sie nicht bedeuten.",
 };

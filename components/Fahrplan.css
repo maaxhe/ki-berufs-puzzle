@@ -22,7 +22,7 @@
 /* Berufe als Haltestellen (BerufStrecke.tsx) */
 .beruf-strecke { --sy: 1.2rem; max-width: 44rem; margin-top: 1.2rem; }
 .beruf-strecke .halt { padding: 0.5rem 0 0.95rem; }
-.beruf-strecke .halt-titel { font-size: 1.3rem; }
+.beruf-strecke .halt-titel { font-size: 1.3rem; overflow-wrap: anywhere; hyphens: auto; }
 .beruf-strecke li:has(+ li.kat) .halt { padding-bottom: 1.6rem; }
 
 /* Kategorie: Sackgassen-Bahnhof. Ein Gleis löst sich im Bogen aus der Linie, läuft kurz waagerecht und endet am Prellbock.

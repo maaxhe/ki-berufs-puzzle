@@ -6,7 +6,7 @@ import { STUFE_TEXT } from "@/types";
 import Disclaimer from "@/components/Disclaimer";
 
 export const metadata: Metadata = {
-  title: "Studiengänge im Vergleich – KI-Studiengänge-Puzzle",
+  title: "Studiengänge im Vergleich | KI-Studiengänge-Puzzle",
   description:
     "Alle Studiengänge sortiert danach, wie stark das Modell ihre Aufgaben heute der KI zutraut.",
 };

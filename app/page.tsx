@@ -4,6 +4,7 @@ import BerufListe from "@/components/BerufListe";
 import Disclaimer from "@/components/Disclaimer";
 import Legend from "@/components/Legend";
 import HeroZeichnung from "@/components/HeroZeichnung";
+import Stufe, { StufenWahl } from "@/components/Stufe";
 import Fahrplan from "@/components/Fahrplan";
 import { berufe } from "@/data/berufe";
 import { studiengaenge } from "@/data/studiengaenge";
@@ -19,10 +20,21 @@ export default function Home() {
           Was kann KI in deinem Beruf? Und was bleibt menschlich?
         </h1>
         <p className="prose-text mt-6 text-ink">
-          Sortier die Aufgaben eines Berufs selbst in zwei Spalten: was KI heute
-          übernehmen kann und was beim Menschen bleibt. Danach siehst du, wie
-          Arbeitsmarktforschung dieselben Aufgaben einschätzt.
+          Wähl deine Klasse und probier es aus. Danach kannst du 35 Berufe selbst
+          sortieren und siehst, wie Arbeitsmarktforschung dieselben Aufgaben
+          einschätzt.
         </p>
+        <StufenWahl />
+      </div>
+        <HeroZeichnung />
+      </section>
+
+      <Stufe />
+
+      <section className="mt-16 max-w-[46rem]" aria-labelledby="sortieren">
+        <h2 id="sortieren" className="font-kopf text-[2rem] font-bold leading-none text-ink">
+          Einen Beruf selbst sortieren
+        </h2>
         <Wege />
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link
@@ -35,8 +47,6 @@ export default function Home() {
         <div className="mt-7">
           <Legend />
         </div>
-      </div>
-        <HeroZeichnung />
       </section>
 
       <div className="mt-12 max-w-[46rem]">

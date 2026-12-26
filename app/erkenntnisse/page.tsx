@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Was mir beim Bauen aufgefallen ist – KI-Berufs-Puzzle",
+  title: "Was mir beim Bauen aufgefallen ist | KI-Berufs-Puzzle",
   description:
     "Fast 500 Aufgaben aus Berufen und Studiengängen kalibriert. Was dabei an Mustern sichtbar wurde.",
 };

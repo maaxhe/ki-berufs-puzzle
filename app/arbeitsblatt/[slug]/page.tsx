@@ -16,7 +16,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const einheit = getBeruf(slug) ?? getStudiengang(slug);
   return {
-    title: `Arbeitsblatt: ${einheit?.title ?? "Beruf"} – KI-Berufs-Puzzle`,
+    title: `Arbeitsblatt: ${einheit?.title ?? "Beruf"} | KI-Berufs-Puzzle`,
     robots: { index: false, follow: false },
   };
 }

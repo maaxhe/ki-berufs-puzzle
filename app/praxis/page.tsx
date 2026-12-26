@@ -6,7 +6,7 @@ import { getBeruf } from "@/data/berufe";
 import { getStudiengang } from "@/data/studiengaenge";
 
 export const metadata: Metadata = {
-  title: "Schon heute Realität – Reale KI- und Roboter-Fälle aus der Praxis",
+  title: "Schon heute Realität: reale KI- und Roboter-Fälle aus der Praxis",
   description:
     "Von REWE in Ahlen bis zur Arztpraxis: Wo Roboter und KI in Deutschland schon heute mitarbeiten. Und was trotzdem menschlich bleibt.",
 };

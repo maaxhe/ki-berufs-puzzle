@@ -3,7 +3,7 @@ import Link from "next/link";
 import KlasseAuswertung from "@/components/KlasseAuswertung";
 
 export const metadata: Metadata = {
-  title: "Klassenauswertung – KI-Berufs-Puzzle",
+  title: "Klassenauswertung | KI-Berufs-Puzzle",
   description:
     "Die Klasse per QR-Code einladen und gemeinsam auswerten: Wo ist sich die Klasse uneins? Ohne Konto, ohne Namen.",
 };

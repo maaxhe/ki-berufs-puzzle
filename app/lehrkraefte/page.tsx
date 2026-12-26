@@ -10,7 +10,7 @@ import {
 } from "@/types";
 
 export const metadata: Metadata = {
-  title: "Für Lehrkräfte – KI-Berufs-Puzzle",
+  title: "Für Lehrkräfte | KI-Berufs-Puzzle",
   description:
     "Ablauf für 45 Minuten, Klassenauswertung per QR-Code und druckbare Arbeitsblätter zum KI-Berufs-Puzzle.",
 };
@@ -34,11 +34,16 @@ export default function LehrkraeftePage() {
       <div className="prose-text mt-6 max-w-[46rem] space-y-10 text-ink">
         <section className="space-y-3">
           <p>
-            Das Puzzle ist für Berufsorientierung ab Klasse 8 gedacht. Es
-            braucht keine Anmeldung für Schüler:innen, speichert keine Namen
-            (nur eine zufällige Geräte-ID, siehe Datenschutz) und funktioniert auf
-            dem Handy. Diese Seite sammelt alles, was du für eine Stunde
-            brauchst.
+            Das Sortieren der 35 Berufe passt ab Klasse 8. Für jede Stufe gibt es
+            auf der Startseite einen eigenen Einstieg: In Klasse 5 und 6 verteilt
+            ihr die Arbeit in einer Schulküche und auf einem Bauernhof, in 7 bis
+            10 sucht sich jede Person passende Berufe zum Sortieren, und in der
+            Oberstufe baut ihr eine Schlagzeile und seht, wie sehr sie an der
+            Rechenregel hängt.
+          </p>
+          <p>
+            Niemand meldet sich an, und Namen werden nicht gespeichert. Alles
+            läuft auch auf dem Handy.
           </p>
         </section>
 

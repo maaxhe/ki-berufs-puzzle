@@ -36,7 +36,7 @@ export default function Quellen({
               {q.label}
             </a>
             {q.wert && !compact && (
-              <span className="text-ink-2"> — Vergleichswert: {q.wert}</span>
+              <span className="text-ink-2">, Vergleichswert: {q.wert}</span>
             )}
           </li>
         ))}

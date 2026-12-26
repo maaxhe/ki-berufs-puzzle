@@ -102,7 +102,7 @@ export default function Header() {
           </div>
         </div>
         <nav
-          className="-mx-5 mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-5 pb-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 pb-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Bereich wählen"
         >
           {berufeLink}
