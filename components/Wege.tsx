@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useKlasse } from "@/lib/useKlasse";
 import { raumApi } from "@/lib/raumApi";
+import { tx } from "@/lib/sprache";
 
 /** Codefeld wie bei Dilemma. Wer schon per QR-Code oder Code in einer Klasse ist, sieht es nicht. */
 export default function Wege() {
@@ -16,7 +17,7 @@ export default function Wege() {
     e.preventDefault();
     const c = code.trim().toUpperCase();
     if (!/^[A-Z0-9]{4}$/.test(c)) {
-      setFehler("Der Code hat vier Zeichen, zum Beispiel ABCD.");
+      setFehler(tx("Der Code hat vier Zeichen, zum Beispiel ABCD.", "The code has four characters, for example ABCD."));
       return;
     }
     setLaeuft(true);
@@ -27,7 +28,7 @@ export default function Wege() {
       window.dispatchEvent(new Event("raum-geaendert"));
       setTimeout(() => document.getElementById("berufe")?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch {
-      setFehler("Diesen Raum gibt es nicht. Prüf den Code und versuch es noch einmal.");
+      setFehler(tx("Diesen Raum gibt es nicht. Prüf den Code und versuch es noch einmal.", "This room doesn't exist. Check the code and try again."));
     } finally {
       setLaeuft(false);
     }
@@ -36,7 +37,7 @@ export default function Wege() {
   return (
     <div className="max-w-[34rem]">
       <form className="beitritt" onSubmit={beitreten} autoComplete="off">
-        <label htmlFor="raumcode">Du hast einen Code bekommen?</label>
+        <label htmlFor="raumcode">{tx("Du hast einen Code bekommen?", "Did you get a code?")}</label>
         <div className="zeile">
           <input
             className="code-feld"
@@ -52,7 +53,7 @@ export default function Wege() {
             aria-describedby="raumcode-fehler"
           />
           <button className="btn" type="submit" disabled={laeuft}>
-            Mitmachen
+            {tx("Mitmachen", "Join")}
           </button>
         </div>
         {fehler ? (

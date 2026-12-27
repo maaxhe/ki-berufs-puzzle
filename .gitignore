@@ -44,3 +44,7 @@ next-env.d.ts
 raumdienst/raeume.json
 raumdienst/statistik.json*
 raumdienst/lehrkraft-passwoerter.txt
+
+# Englische Fassung, entsteht bei npm run build (scripts/bauen.mjs)
+/public/en/
+/.next-en/

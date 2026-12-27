@@ -7,6 +7,7 @@ import { berufe, getBeruf } from "@/data/berufe";
 import { praxisBeispiele } from "@/data/praxis";
 import VerwandteBox from "@/components/VerwandteBox";
 import { verwandtBerufe } from "@/data/verwandt";
+import { tx } from "@/lib/sprache";
 
 export function generateStaticParams() {
   return berufe.map((beruf) => ({ beruf: beruf.slug }));
@@ -22,10 +23,10 @@ export async function generateMetadata({
 }: PageProps<"/puzzle/[beruf]">): Promise<Metadata> {
   const { beruf: slug } = await params;
   const beruf = getBeruf(slug);
-  if (!beruf) return { title: "Beruf nicht gefunden | KI-Berufs-Puzzle" };
+  if (!beruf) return { title: tx("Beruf nicht gefunden | KI-Berufs-Puzzle", "Job not found | AI Jobs Puzzle") };
   return {
-    title: `${beruf.title} | KI-Berufs-Puzzle`,
-    description: `${beruf.shortDescription} Ordne die Aufgaben selbst zu: Was übernimmt KI, was bleibt menschlich?`,
+    title: tx(`${beruf.title} | KI-Berufs-Puzzle`, `${beruf.title} | AI Jobs Puzzle`),
+    description: tx(`${beruf.shortDescription} Ordne die Aufgaben selbst zu: Was übernimmt KI, was bleibt menschlich?`, `${beruf.shortDescription} Sort the tasks yourself: what does AI take over, what stays human?`),
     alternates: { canonical: `/puzzle/${beruf.slug}` },
   };
 }
@@ -56,10 +57,9 @@ export default async function PuzzlePage({
       {ROBOTER_BERUFE.includes(beruf.slug) && (
         <aside data-lehrkraft="" className="mx-auto mb-10 max-w-3xl px-4">
           <div className="rounded-[5px] border-2 border-black/10 p-4 text-sm dark:border-white/15">
-            <p className="font-semibold">Wie lernen Roboter eigentlich?</p>
+            <p className="font-semibold">{tx("Wie lernen Roboter eigentlich?", "How do robots actually learn?")}</p>
             <p className="mt-1 opacity-80">
-              Im Reward Rover trainierst du selbst einen kleinen Roboter mit Belohnung und Strafe.
-              So lernen auch echte Roboter laufen und greifen.
+              {tx("Im Reward Rover trainierst du selbst einen kleinen Roboter mit Belohnung und Strafe. So lernen auch echte Roboter laufen und greifen.", "In Reward Rover you train a small robot yourself with reward and punishment. Real robots learn to walk and grasp this way too.")}
             </p>
             <a
               href="https://rover.coxilab.de"
@@ -67,7 +67,7 @@ export default async function PuzzlePage({
               rel="noopener"
               className="mt-2 inline-block underline underline-offset-2"
             >
-              Reward Rover ausprobieren →
+              {tx("Reward Rover ausprobieren →", "Try Reward Rover →")}
             </a>
           </div>
         </aside>

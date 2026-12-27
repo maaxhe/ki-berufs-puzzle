@@ -7,8 +7,9 @@ import { CATEGORY_LABELS } from "@/types";
 import { FlammeIcon, KategorieIcon } from "@/components/Icons";
 import { istGrenzfall, konfidenzLabel, modellZuordnung } from "@/lib/scoring";
 import type { ZoneId } from "./DropZone";
+import { tx } from "@/lib/sprache";
 
-const ZONE_TEXT: Record<Zuordnung, string> = { ki: "KI", mensch: "Mensch" };
+const ZONE_TEXT: Record<Zuordnung, string> = { ki: tx("KI", "AI"), mensch: tx("Mensch", "Human") };
 
 /** Ab dieser Wischstrecke (px) gilt die Karte als beantwortet. */
 const SWIPE_SCHWELLE = 80;
@@ -127,14 +128,14 @@ export default function SchnellRunde({
     return (
       <div className="mt-8 max-w-[46rem] rounded-[5px] border-2 border-rule bg-paper-2 p-6">
         <p className="font-display text-xl font-semibold text-ink">
-          Alles sortiert.
+          {tx("Alles sortiert.", "Everything sorted.")}
         </p>
         <button
           type="button"
           onClick={onFinish}
           className="mt-4 rounded-[7px] border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
         >
-          Ergebnis ansehen
+          {tx("Ergebnis ansehen", "See the result")}
         </button>
       </div>
     );
@@ -158,17 +159,17 @@ export default function SchnellRunde({
     <div className="mt-8 max-w-[34rem]">
       <div className="flex items-center justify-between gap-4 text-sm text-ink-2">
         <span className="tnum">
-          Aufgabe {Math.min(beantwortet + (reveal ? 0 : 1), total)} von {total}
+          {tx("Aufgabe", "Task")} {Math.min(beantwortet + (reveal ? 0 : 1), total)} {tx("von", "of")} {total}
         </span>
         <span className="flex items-center gap-4">
           {serie >= 2 && (
             <span className="font-semibold text-ok" aria-live="polite">
-              <FlammeIcon /> {serie} in Folge
+              <FlammeIcon /> {serie} {tx("in Folge", "in a row")}
             </span>
           )}
           {eindeutigBisher > 0 && (
             <span className="tnum">
-              ✓ {richtig} von {eindeutigBisher}
+              ✓ {richtig} {tx("von", "of")} {eindeutigBisher}
             </span>
           )}
         </span>
@@ -206,7 +207,7 @@ export default function SchnellRunde({
             <KategorieIcon category={aktuell.category} />{" "}
             {CATEGORY_LABELS[aktuell.category]}
             {aktuell.kontext &&
-              ` · ${aktuell.kontext === "studium" ? "im Studium" : "im Beruf danach"}`}
+              ` · ${aktuell.kontext === "studium" ? tx("im Studium", "during your studies") : tx("im Beruf danach", "in the job afterward")}`}
           </p>
           <h2 className="mt-2 font-display text-[1.5rem] font-semibold leading-tight text-ink sm:text-[1.75rem]">
             {aktuell.title}
@@ -223,19 +224,18 @@ export default function SchnellRunde({
               onClick={() => antworten("mensch")}
               className="min-h-14 rounded-[5px] bg-mensch px-4 py-3 text-base font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              <span aria-hidden="true">← </span>Mensch
+              <span aria-hidden="true">← </span>{tx("Mensch", "Human")}
             </button>
             <button
               type="button"
               onClick={() => antworten("ki")}
               className="min-h-14 rounded-[5px] bg-ki px-4 py-3 text-base font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              KI<span aria-hidden="true"> →</span>
+              {tx("KI", "AI")}<span aria-hidden="true"> →</span>
             </button>
           </div>
           <p className="mt-3 text-center text-sm text-ink-2">
-            Wer macht das in Zukunft? Wisch die Karte oder nutze die
-            Pfeiltasten.
+            {tx("Wer macht das in Zukunft? Wisch die Karte oder nutze die Pfeiltasten.", "Who will do this in the future? Swipe the card or use the arrow keys.")}
           </p>
         </>
       ) : (
@@ -259,14 +259,14 @@ export default function SchnellRunde({
                   : "text-ink"
             }`}
           >
-            {status === "ok" && "Passt!"}
-            {status === "miss" && "Das Modell sieht es anders."}
-            {status === "grenzfall" && "Echter Grenzfall. Hier ist beides vertretbar."}
+            {status === "ok" && tx("Passt!", "Match!")}
+            {status === "miss" && tx("Das Modell sieht es anders.", "The model sees it differently.")}
+            {status === "grenzfall" && tx("Echter Grenzfall. Hier ist beides vertretbar.", "A real borderline case. Both answers make sense here.")}
           </p>
           <p className="mt-1 text-sm text-ink">
-            Du: <span className="font-semibold">{ZONE_TEXT[reveal.antwort]}</span>
+            {tx("Du:", "You:")} <span className="font-semibold">{ZONE_TEXT[reveal.antwort]}</span>
             {" · "}
-            Modell: <span className="font-semibold">{ZONE_TEXT[modell]}</span>
+            {tx("Modell:", "Model:")} <span className="font-semibold">{ZONE_TEXT[modell]}</span>
           </p>
 
           <div className="mt-3" aria-hidden="true">
@@ -277,8 +277,8 @@ export default function SchnellRunde({
               />
             </div>
             <div className="mt-1 flex justify-between text-sm text-ink-2">
-              <span>Mensch</span>
-              <span>KI</span>
+              <span>{tx("Mensch", "Human")}</span>
+              <span>{tx("KI", "AI")}</span>
             </div>
           </div>
           <p className="mt-2 font-prose text-[0.95rem] text-ink-2">
@@ -290,9 +290,9 @@ export default function SchnellRunde({
           {aktuell.ueberraschend && (
             <p className="mt-3 text-sm font-semibold text-ink">
               <span className="rounded-[5px] bg-paper px-1.5 py-0.5 ring-1 ring-rule">
-                Überraschung
+                {tx("Überraschung", "Surprise")}
               </span>{" "}
-              Hier führt „Verwaltung = KI, Beziehung = Mensch“ in die Irre.
+              {tx("Hier führt „Verwaltung = KI, Beziehung = Mensch“ in die Irre.", "Here “administration = AI, relationships = human” leads you astray.")}
             </p>
           )}
           <button
@@ -301,7 +301,7 @@ export default function SchnellRunde({
             onClick={weiter}
             className="mt-4 w-full rounded-[7px] border-[3px] border-ink bg-ink px-5 py-3 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink sm:w-auto"
           >
-            {letzte ? "Ergebnis ansehen" : "Weiter"}{" "}
+            {letzte ? tx("Ergebnis ansehen", "See the result") : tx("Weiter", "Next")}{" "}
             <span aria-hidden="true">→</span>
           </button>
         </div>

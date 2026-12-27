@@ -5,6 +5,7 @@ import { istGrenzfall, konfidenzLabel, modellZuordnung } from "@/lib/scoring";
 import { diskussionsfragen } from "@/lib/diskussion";
 import { SITE_URL } from "@/lib/site";
 import PrintButton from "./PrintButton";
+import { tx } from "@/lib/sprache";
 
 /**
  * Druckbares Arbeitsblatt zum Sortieren ohne Bildschirm. Die Lösungs-Variante
@@ -23,24 +24,24 @@ export default function Arbeitsblatt({
   return (
     <div className="blatt mx-auto my-8 max-w-[52rem] rounded-[5px] border-2 border-rule px-5 py-8 sm:px-8 print:my-0 print:max-w-none print:rounded-none print:border-0 print:px-0 print:py-0">
       <div className="mb-6 flex flex-wrap items-center gap-4 print:hidden">
-        <PrintButton label="Drucken / als PDF speichern" />
+        <PrintButton label={tx("Drucken / als PDF speichern", "Print / save as PDF")} />
         <Link
           href="/lehrkraefte"
           className="text-sm text-ink underline decoration-ink/30 underline-offset-4 hover:text-akzent"
         >
-          Zurück zur Lehrkräfte-Seite
+          {tx("Zurück zur Lehrkräfte-Seite", "Back to the page for teachers")}
         </Link>
         <Link
           href={loesung ? pfad : `${pfad}/loesung`}
           className="text-sm text-ink underline decoration-ink/30 underline-offset-4 hover:text-akzent"
         >
-          {loesung ? "Zur Schüler:innen-Version" : "Zur Lösungs-Version"}
+          {loesung ? tx("Zur Schüler:innen-Version", "To the student version") : tx("Zur Lösungs-Version", "To the version with answers")}
         </Link>
       </div>
 
       <header className="border-b-2 border-ink pb-3">
         <p className="text-sm text-ink-2">
-          KI-Berufs-Puzzle · Arbeitsblatt{loesung ? " · Lösung für Lehrkräfte" : ""}
+          {tx("KI-Berufs-Puzzle · Arbeitsblatt", "AI Jobs Puzzle · Worksheet")}{loesung ? tx(" · Lösung für Lehrkräfte", " · Answers for teachers") : ""}
         </p>
         <h1 className="mt-1 font-display text-2xl font-semibold text-ink">
           {einheit.title}
@@ -50,29 +51,27 @@ export default function Arbeitsblatt({
         </p>
         {!loesung && (
           <p className="mt-4 text-sm text-ink">
-            Name: ______________________ &nbsp; Datum: ______________
+            {tx("Name: ______________________   Datum: ______________", "Name: ______________________ \u00a0 Date: ______________")}
           </p>
         )}
       </header>
 
       <section className="mt-5">
         <h2 className="font-display text-lg font-semibold text-ink">
-          1. Sortieren
+          {tx("1. Sortieren", "1. Sort")}
         </h2>
         <p className="mt-1 font-prose text-[0.95rem] text-ink">
-          Wer kann diese Aufgabe <strong>heute</strong> übernehmen? Setze für
-          jede Aufgabe ein Kreuz: beim <strong>Menschen</strong> oder bei der{" "}
-          <strong>KI</strong>. Du musst dich entscheiden. Aber du darfst
-          unsicher sein.
+          {tx("Wer kann diese Aufgabe", "Who can")} <strong>{tx("heute", "today")}</strong> {tx("übernehmen? Setze für jede Aufgabe ein Kreuz: beim", "take over this task? Put a cross for every task: under")} <strong>{tx("Menschen", "Human")}</strong> {tx("oder bei der", "or under")}{" "}
+          <strong>{tx("KI", "AI")}</strong>{tx(". Du musst dich entscheiden. Aber du darfst unsicher sein.", ". You have to decide. But you may be unsure.")}
         </p>
         <table className="mt-3 w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b-2 border-ink">
-              <th className="py-2 pr-3 font-semibold">Aufgabe</th>
-              <th className="w-20 py-2 text-center font-semibold">Mensch</th>
-              <th className="w-20 py-2 text-center font-semibold">KI</th>
+              <th className="py-2 pr-3 font-semibold">{tx("Aufgabe", "Task")}</th>
+              <th className="w-20 py-2 text-center font-semibold">{tx("Mensch", "Human")}</th>
+              <th className="w-20 py-2 text-center font-semibold">{tx("KI", "AI")}</th>
               {loesung && (
-                <th className="w-40 py-2 pl-3 font-semibold">Modell</th>
+                <th className="w-40 py-2 pl-3 font-semibold">{tx("Modell", "Model")}</th>
               )}
             </tr>
           </thead>
@@ -89,8 +88,8 @@ export default function Arbeitsblatt({
                     <span className="font-semibold text-ink">{task.title}</span>
                     <span className="ml-2 text-sm text-ink-2">
                       {CATEGORY_LABELS[task.category]}
-                      {task.kontext === "studium" && " · im Studium"}
-                      {task.kontext === "beruf" && " · im Beruf danach"}
+                      {task.kontext === "studium" && tx(" · im Studium", " · during your studies")}
+                      {task.kontext === "beruf" && tx(" · im Beruf danach", " · in the job afterward")}
                     </span>
                     <span className="block font-prose text-[0.9rem] text-ink-2">
                       {task.description}
@@ -98,7 +97,7 @@ export default function Arbeitsblatt({
                     {loesung && (
                       <span className="mt-1 block font-prose text-[0.9rem] text-ink">
                         {task.ueberraschend && (
-                          <strong>Überraschend: </strong>
+                          <strong>{tx("Überraschend:", "Surprising:")} </strong>
                         )}
                         {task.warum}
                       </span>
@@ -124,7 +123,7 @@ export default function Arbeitsblatt({
 
       <section className="mt-6 break-inside-avoid">
         <h2 className="font-display text-lg font-semibold text-ink">
-          2. Besprechen
+          {tx("2. Besprechen", "2. Discuss")}
         </h2>
         <ol className="mt-2 list-decimal space-y-3 pl-5 font-prose text-[0.95rem] text-ink">
           {fragen.slice(0, loesung ? fragen.length : 3).map((frage) => (
@@ -139,8 +138,7 @@ export default function Arbeitsblatt({
       </section>
 
       <footer className="mt-8 border-t-2 border-rule pt-3 text-sm text-ink-2">
-        Die Werte sind didaktische Schätzungen zur Diskussion, keine Prognosen.
-        Mehr unter {SITE_URL}
+        {tx("Die Werte sind didaktische Schätzungen zur Diskussion, keine Prognosen. Mehr unter", "The values are teaching estimates for discussion, not forecasts. More at")} {SITE_URL}
       </footer>
     </div>
   );

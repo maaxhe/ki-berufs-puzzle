@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- das Wörterbuch darf nur in die englische Fassung */
 import type { Beruf } from "@/types";
 import { STANDARD_QUELLEN } from "@/types";
+import { uebersetzt } from "@/lib/sprache";
 
 const { jobFuturomat, iabKurzbericht, freyOsborne, ilo } = STANDARD_QUELLEN;
 
@@ -16,7 +18,7 @@ const { jobFuturomat, iabKurzbericht, freyOsborne, ilo } = STANDARD_QUELLEN;
  * Handwerk), weil Frey/Osborne ganze Berufe in den USA 2013 bewerten und das IAB
  * technisch mögliche Teilaufgaben, nicht den tatsächlichen Arbeitsalltag.
  */
-export const berufe: Beruf[] = [
+const deutsch: Beruf[] = [
   // ─────────────────────────── Gesundheit & Soziales ───────────────────────────
   {
     slug: "pflegefachkraft",
@@ -1140,6 +1142,12 @@ export const berufe: Beruf[] = [
     ],
   },
 ];
+
+// Die englischen Texte kommen nur in die englische Fassung (process.env.… steht hier ausgeschrieben, damit der Zusammenbau den Zweig weglassen kann).
+export const berufe: Beruf[] =
+  process.env.NEXT_PUBLIC_SPRACHE === "en"
+    ? uebersetzt(deutsch, require("./en/berufe.json")).map((e) => ({ ...e, suchbegriffe: (require("./en/suchbegriffe.json") as Record<string, string[]>)[e.slug] }))
+    : deutsch;
 
 export function getBeruf(slug: string): Beruf | undefined {
   return berufe.find((b) => b.slug === slug);

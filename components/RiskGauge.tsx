@@ -1,3 +1,5 @@
+import { tx } from "@/lib/sprache";
+
 /**
  * Ein-Achsen-Anzeige: links der Mensch, rechts die KI.
  * - Strich (Ziegelrot) = wie das Modell den Beruf im Schnitt verortet.
@@ -38,12 +40,12 @@ export default function RiskGauge({
         <div className="flex flex-wrap gap-x-6 gap-y-0.5 text-sm">
           {userLabel && (
             <span className="font-semibold text-ink">
-              Deine Aufteilung: {userLabel}
+              {tx("Deine Aufteilung:", "Your split:")} {userLabel}
             </span>
           )}
           {modelLabel && (
             <span className="font-semibold text-akzent">
-              Modell: {modelLabel}
+              {tx("Modell:", "Model:")} {modelLabel}
             </span>
           )}
         </div>
@@ -88,8 +90,8 @@ export default function RiskGauge({
 
       {lg && (
         <div className="flex justify-between pt-1 font-prose text-sm text-ink-2">
-          <span>ganz beim Menschen</span>
-          <span>ganz bei der KI</span>
+          <span>{tx("ganz beim Menschen", "all with people")}</span>
+          <span>{tx("ganz bei der KI", "all with AI")}</span>
         </div>
       )}
     </div>

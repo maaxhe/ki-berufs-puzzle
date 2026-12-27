@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { PuzzleEinheit } from "@/types";
+import { tx } from "@/lib/sprache";
 
 export default function BerufCard({
   beruf,
@@ -24,7 +25,7 @@ export default function BerufCard({
       </div>
 
       <span className="shrink-0 font-prose text-sm text-ink-2 opacity-70 transition group-hover:opacity-100 group-focus-visible:opacity-100 sm:opacity-0">
-        Sortieren →
+        {tx("Sortieren →", "Sort →")}
       </span>
     </Link>
   );

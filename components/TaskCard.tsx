@@ -4,6 +4,7 @@ import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import type { Task } from "@/types";
 import { CATEGORY_LABELS } from "@/types";
+import { tx } from "@/lib/sprache";
 
 interface TaskCardProps extends ComponentPropsWithoutRef<"button"> {
   task: Task;
@@ -49,7 +50,7 @@ const TaskCard = forwardRef<HTMLButtonElement, TaskCardProps>(function TaskCard(
           {CATEGORY_LABELS[task.category]}
           {task.kontext && (
             <span className="block text-right">
-              {task.kontext === "studium" ? "im Studium" : "im Beruf danach"}
+              {task.kontext === "studium" ? tx("im Studium", "during your studies") : tx("im Beruf danach", "in the job afterward")}
             </span>
           )}
         </span>

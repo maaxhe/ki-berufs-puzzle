@@ -1,3 +1,5 @@
+import { tx } from "@/lib/sprache";
+
 /**
  * Erzeugt ein teilbares Ergebnis-Bild (PNG, 1200×630) rein im Browser über
  * die Canvas-API – kein Server, kein Screenshot-Dienst. Bewusst ohne
@@ -182,9 +184,9 @@ export function erstelleErgebnisBild(
 
   ctx.fillStyle = f.inkMuted;
   ctx.font = "italic 18px system-ui, -apple-system, sans-serif";
-  ctx.fillText("ganz beim Menschen", achseX, achseY + 68);
-  const kiLabelWidth = ctx.measureText("ganz bei der KI").width;
-  ctx.fillText("ganz bei der KI", achseX + achseW - kiLabelWidth, achseY + 68);
+  ctx.fillText(tx("ganz beim Menschen", "all with people"), achseX, achseY + 68);
+  const kiLabelWidth = ctx.measureText(tx("ganz bei der KI", "all with AI")).width;
+  ctx.fillText(tx("ganz bei der KI", "all with AI"), achseX + achseW - kiLabelWidth, achseY + 68);
 
   // Sätze
   let textY = achseY + 120;

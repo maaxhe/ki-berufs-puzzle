@@ -24,18 +24,19 @@ import SchnellRunde from "./SchnellRunde";
 import Disclaimer from "./Disclaimer";
 import Quellen from "./Quellen";
 import Legend from "./Legend";
+import { tx } from "@/lib/sprache";
 
 type SlotMap = Record<string, ZoneId>;
 
 const ZONE_NAME: Record<ZoneId, string> = {
-  offen: "Noch nicht sortiert",
-  mensch: "Bleibt beim Menschen",
-  ki: "KI kann das übernehmen",
+  offen: tx("Noch nicht sortiert", "Not sorted yet"),
+  mensch: tx("Bleibt beim Menschen", "Stays with people"),
+  ki: tx("KI kann das übernehmen", "AI can take this over"),
 };
 
 const screenReaderInstructions: ScreenReaderInstructions = {
   draggable:
-    "Aufgabe mit den Pfeiltasten auf eine der beiden Spalten ziehen. Mit der Leertaste oder Enter aufnehmen und wieder ablegen, mit Escape abbrechen.",
+    tx("Aufgabe mit den Pfeiltasten auf eine der beiden Spalten ziehen. Mit der Leertaste oder Enter aufnehmen und wieder ablegen, mit Escape abbrechen.", "Use the arrow keys to move a task to one of the two columns. Pick it up and put it down with the space bar or Enter, cancel with Escape."),
 };
 
 function DraggableTask({
@@ -83,12 +84,12 @@ export default function TaskPuzzle({
   beruf,
   alleBerufe,
   zurueckHref = "/",
-  zurueckLabel = "Alle Berufe",
+  zurueckLabel = tx("Alle Berufe", "All jobs"),
   vergleichHref = "/vergleich",
-  vergleichLabel = "Berufe im Vergleich",
-  appTitel = "KI-Berufs-Puzzle",
+  vergleichLabel = tx("Berufe im Vergleich", "Comparing jobs"),
+  appTitel = tx("KI-Berufs-Puzzle", "AI Jobs Puzzle"),
   puzzleBasePath = "/puzzle",
-  naechstesLabel = "Nächster Beruf",
+  naechstesLabel = tx("Nächster Beruf", "Next job"),
   zusatz,
 }: {
   beruf: PuzzleEinheit;
@@ -190,7 +191,7 @@ export default function TaskPuzzle({
     const zone = over.id as ZoneId;
     setSlots((prev) => ({ ...prev, [String(active.id)]: zone }));
     setSelectedId(null);
-    setLiveMessage(`${taskTitle(String(active.id))} einsortiert bei „${ZONE_NAME[zone]}“.`);
+    setLiveMessage(tx(`${taskTitle(String(active.id))} einsortiert bei „${ZONE_NAME[zone]}“.`, `${taskTitle(String(active.id))} sorted into “${ZONE_NAME[zone]}”.`));
   };
 
   const handleTaskTap = (taskId: string) => {
@@ -198,7 +199,7 @@ export default function TaskPuzzle({
     if (current !== "offen") {
       setSlots((prev) => ({ ...prev, [taskId]: "offen" }));
       setSelectedId(null);
-      setLiveMessage(`${taskTitle(taskId)} zurück zu „Noch nicht sortiert“.`);
+      setLiveMessage(tx(`${taskTitle(taskId)} zurück zu „Noch nicht sortiert“.`, `${taskTitle(taskId)} moved back to “Not sorted yet”.`));
       return;
     }
     setSelectedId((cur) => (cur === taskId ? null : taskId));
@@ -207,24 +208,24 @@ export default function TaskPuzzle({
   const handleZoneClick = (zone: ZoneId) => {
     if (!selectedId) return;
     setSlots((prev) => ({ ...prev, [selectedId]: zone }));
-    setLiveMessage(`${taskTitle(selectedId)} einsortiert bei „${ZONE_NAME[zone]}“.`);
+    setLiveMessage(tx(`${taskTitle(selectedId)} einsortiert bei „${ZONE_NAME[zone]}“.`, `${taskTitle(selectedId)} sorted into “${ZONE_NAME[zone]}”.`));
     setSelectedId(null);
   };
 
   const announcements: Announcements = {
     onDragStart({ active }) {
-      return `${taskTitle(String(active.id))} aufgenommen.`;
+      return tx(`${taskTitle(String(active.id))} aufgenommen.`, `Picked up ${taskTitle(String(active.id))}.`);
     },
     onDragOver({ active, over }) {
       if (!over) return undefined;
-      return `${taskTitle(String(active.id))} über „${ZONE_NAME[over.id as ZoneId]}“.`;
+      return tx(`${taskTitle(String(active.id))} über „${ZONE_NAME[over.id as ZoneId]}“.`, `${taskTitle(String(active.id))} over “${ZONE_NAME[over.id as ZoneId]}”.`);
     },
     onDragEnd({ active, over }) {
-      if (!over) return `${taskTitle(String(active.id))} nicht abgelegt.`;
-      return `${taskTitle(String(active.id))} einsortiert bei „${ZONE_NAME[over.id as ZoneId]}“.`;
+      if (!over) return tx(`${taskTitle(String(active.id))} nicht abgelegt.`, `${taskTitle(String(active.id))} not dropped.`);
+      return tx(`${taskTitle(String(active.id))} einsortiert bei „${ZONE_NAME[over.id as ZoneId]}“.`, `${taskTitle(String(active.id))} sorted into “${ZONE_NAME[over.id as ZoneId]}”.`);
     },
     onDragCancel({ active }) {
-      return `Verschieben von ${taskTitle(String(active.id))} abgebrochen.`;
+      return tx(`Verschieben von ${taskTitle(String(active.id))} abgebrochen.`, `Moving ${taskTitle(String(active.id))} canceled.`);
     },
   };
 
@@ -287,19 +288,19 @@ export default function TaskPuzzle({
       </h1>
       <p className="prose-text mt-3 text-ink">
         {modus === "schnell"
-          ? "Wer macht diese Aufgabe in Zukunft, Mensch oder KI? Entscheide Karte für Karte. Danach siehst du sofort, was das Modell dazu sagt."
-          : "Zieh jede Aufgabe in die Spalte, die besser passt. Auf dem Handy kannst du auch erst die Aufgabe antippen und dann die Spalte."}
+          ? tx("Wer macht diese Aufgabe in Zukunft, Mensch oder KI? Entscheide Karte für Karte. Danach siehst du sofort, was das Modell dazu sagt.", "Who will do this task in the future, a person or AI? Decide card by card. Then you see right away what the model says.")
+          : tx("Zieh jede Aufgabe in die Spalte, die besser passt. Auf dem Handy kannst du auch erst die Aufgabe antippen und dann die Spalte.", "Drag each task into the column that fits better. On a phone you can also tap the task first and then the column.")}
       </p>
 
       <div className="mt-6">
         <Legend />
       </div>
 
-      <div className="mt-4 flex gap-1 text-sm" role="group" aria-label="Modus">
+      <div className="mt-4 flex gap-1 text-sm" role="group" aria-label={tx("Modus", "Mode")}>
         {(
           [
-            ["schnell", "Schnellrunde"],
-            ["alle", "Alle Karten auf einmal"],
+            ["schnell", tx("Schnellrunde", "Quick round")],
+            ["alle", tx("Alle Karten auf einmal", "All cards at once")],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -323,10 +324,9 @@ export default function TaskPuzzle({
 
       {modus === "alle" && (
         <p className="mt-4 max-w-[46rem] rounded-[5px] border-2 border-rule bg-paper-2 px-3 py-2.5 text-sm text-ink sm:hidden">
-          <span className="font-semibold">So sortierst du auf dem Handy:</span>{" "}
-          Entweder <span className="font-semibold">Karte antippen</span>, dann{" "}
-          <span className="font-semibold">Spalte antippen</span>. Oder du ziehst die
-          Karte direkt mit dem Finger in die Spalte.
+          <span className="font-semibold">{tx("So sortierst du auf dem Handy:", "How to sort on a phone:")}</span>{" "}
+          {tx("Entweder", "Either")} <span className="font-semibold">{tx("Karte antippen", "tap a card")}</span>{tx(", dann", ", then")}{" "}
+          <span className="font-semibold">{tx("Spalte antippen", "tap a column")}</span>{tx(". Oder du ziehst die Karte direkt mit dem Finger in die Spalte.", ". Or drag the card straight into the column with your finger.")}
         </p>
       )}
 
@@ -335,7 +335,7 @@ export default function TaskPuzzle({
           role="status"
           className="mt-6 rounded-[5px] border-2 border-rule bg-paper-2 px-3 py-2 text-sm text-ink"
         >
-          Aufgabe ausgewählt. Tipp jetzt auf eine der beiden Spalten.
+          {tx("Aufgabe ausgewählt. Tipp jetzt auf eine der beiden Spalten.", "Task selected. Now tap one of the two columns.")}
         </p>
       )}
 
@@ -363,14 +363,14 @@ export default function TaskPuzzle({
         <div className="mt-8 space-y-4">
           <DropZone
             id="offen"
-            title="Noch nicht sortiert"
-            hint="Alle Aufgaben starten hier."
+            title={tx("Noch nicht sortiert", "Not sorted yet")}
+            hint={tx("Alle Aufgaben starten hier.", "All tasks start here.")}
             count={tasksIn("offen").length}
             onZoneClick={() => handleZoneClick("offen")}
           >
             {tasksIn("offen").length === 0 ? (
               <p className="py-1 font-prose text-sm text-ink-2">
-                Alles sortiert.
+                {tx("Alles sortiert.", "Everything sorted.")}
               </p>
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
@@ -392,8 +392,8 @@ export default function TaskPuzzle({
           <div className="grid gap-4 md:grid-cols-2">
             <DropZone
               id="mensch"
-              title="Bleibt beim Menschen"
-              hint="Präsenz, Beziehung, Urteil oder Verantwortung stehen im Mittelpunkt."
+              title={tx("Bleibt beim Menschen", "Stays with people")}
+              hint={tx("Präsenz, Beziehung, Urteil oder Verantwortung stehen im Mittelpunkt.", "Presence, relationships, judgment or responsibility are at the center.")}
               count={tasksIn("mensch").length}
               onZoneClick={() => handleZoneClick("mensch")}
             >
@@ -412,8 +412,8 @@ export default function TaskPuzzle({
 
             <DropZone
               id="ki"
-              title="KI kann das übernehmen"
-              hint="Software kann große Teile davon heute schon erledigen."
+              title={tx("KI kann das übernehmen", "AI can take this over")}
+              hint={tx("Software kann große Teile davon heute schon erledigen.", "Software can already do large parts of these today.")}
               count={tasksIn("ki").length}
               onZoneClick={() => handleZoneClick("ki")}
             >
@@ -448,7 +448,7 @@ export default function TaskPuzzle({
             />
           </div>
           <span className="tnum shrink-0 text-sm text-ink-2">
-            {zugeordnet} / {total} sortiert
+            {zugeordnet} / {total} {tx("sortiert", "sorted")}
           </span>
           <button
             type="button"
@@ -456,7 +456,7 @@ export default function TaskPuzzle({
             onClick={() => setView("ergebnis")}
             className="ml-auto shrink-0 rounded-[7px] border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink disabled:cursor-not-allowed disabled:border-2 disabled:border-rule disabled:bg-transparent disabled:text-ink-2 sm:ml-0"
           >
-            Ergebnis ansehen
+            {tx("Ergebnis ansehen", "See the result")}
           </button>
         </div>
       </div>
@@ -467,7 +467,7 @@ export default function TaskPuzzle({
 
       <details className="mt-12 max-w-[46rem] border-t-2 border-rule pt-4">
         <summary className="cursor-pointer text-sm font-semibold text-ink-2 hover:text-ink">
-          Woher kommen die Werte?
+          {tx("Woher kommen die Werte?", "Where do the values come from?")}
         </summary>
         <div className="mt-4 space-y-4">
           <Disclaimer />

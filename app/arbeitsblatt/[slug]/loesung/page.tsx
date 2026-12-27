@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Arbeitsblatt from "@/components/Arbeitsblatt";
 import { berufe, getBeruf } from "@/data/berufe";
 import { studiengaenge, getStudiengang } from "@/data/studiengaenge";
+import { tx } from "@/lib/sprache";
 
 export function generateStaticParams() {
   return [...berufe, ...studiengaenge].map((e) => ({ slug: e.slug }));
@@ -16,7 +17,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const einheit = getBeruf(slug) ?? getStudiengang(slug);
   return {
-    title: `Arbeitsblatt (Lösung): ${einheit?.title ?? "Beruf"} | KI-Berufs-Puzzle`,
+    title: tx(`Arbeitsblatt (Lösung): ${einheit?.title ?? "Beruf"} | KI-Berufs-Puzzle`, `Worksheet (answers): ${einheit?.title ?? "Job"} | AI Jobs Puzzle`),
     robots: { index: false, follow: false },
   };
 }

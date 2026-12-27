@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import CoxilabLeiste from "@/components/CoxilabLeiste";
 import ThemeRoot from "@/components/ThemeRoot";
 import { SITE_URL } from "@/lib/site";
+import { tx } from "@/lib/sprache";
+import { SPRACH_SCRIPT } from "@/lib/sprachwechsel";
 
 // Barlow (Text) und Barlow Condensed (nur h1/h2): selbst gehostet, keine Anfrage an Fremdserver.
 const barlow = localFont({
@@ -33,14 +35,14 @@ const THEME_SCRIPT = `(function(){var t="light";try{var q=new URLSearchParams(lo
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "KI-Berufs-Puzzle",
+  title: tx("KI-Berufs-Puzzle", "AI Jobs Puzzle"),
   description:
-    "Sortier die Aufgaben eines Berufs selbst: Was kann KI heute übernehmen, was bleibt beim Menschen? Ein Werkzeug für Berufsorientierungs-Workshops.",
+    tx("Sortier die Aufgaben eines Berufs selbst: Was kann KI heute übernehmen, was bleibt beim Menschen? Ein Werkzeug für Berufsorientierungs-Workshops.", "Sort the tasks of a job yourself: what can AI take over today, what stays with people? A tool for career orientation workshops."),
   alternates: { canonical: "./" },
   openGraph: {
     type: "website",
-    locale: "de_DE",
-    siteName: "KI-Berufs-Puzzle",
+    locale: tx("de_DE", "en_US"),
+    siteName: tx("KI-Berufs-Puzzle", "AI Jobs Puzzle"),
   },
   twitter: { card: "summary_large_image" },
 };
@@ -48,7 +50,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="de"
+      lang={tx("de", "en")}
       data-theme="light"
       suppressHydrationWarning
       className={`${barlow.variable} ${barlowCondensed.variable} h-full`}
@@ -59,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Schülermodus: muss vor dem ersten Zeichnen laufen, sonst blitzen Klassenwahl und Umsteigeleiste auf. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/klasse.js`} />
+        <script dangerouslySetInnerHTML={{ __html: SPRACH_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <ThemeRoot>

@@ -1,5 +1,22 @@
+import { EN, tx } from "@/lib/sprache";
+
 /** Client für den kleinen Raumdienst (raumdienst/server.mjs). Ohne Raum bleibt alles wie bisher im Browser. */
-const BASE = process.env.NEXT_PUBLIC_RAUM_API ?? (process.env.NEXT_PUBLIC_BASE_PATH ? "/jobs-api" : "/raum-api"); // gleiche Herkunft, nginx reicht an den Raumdienst weiter
+const BASE = process.env.NEXT_PUBLIC_RAUM_API ?? (process.env.NEXT_PUBLIC_GRUNDPFAD ? "/jobs-api" : "/raum-api"); // gleiche Herkunft, nginx reicht an den Raumdienst weiter
+
+/** Der Raumdienst antwortet auf Deutsch. */
+const MELDUNGEN: Record<string, string> = {
+  "zu schnell": "Too fast, please wait a moment",
+  "zu viele Räume": "Too many rooms, please try again later",
+  "Dienst ist voll": "The service is full right now",
+  "kein freier Code": "No free room code right now",
+  "Zu viele Versuche, bitte später noch einmal": "Too many tries, please try again later",
+  "Anmeldung für Lehrkräfte ist nicht eingerichtet": "Teacher sign-in isn't set up",
+  "Passwort stimmt nicht": "Wrong password",
+  "Raumcode besteht aus 4 Zeichen": "A room code has 4 characters",
+  "Raum nicht gefunden oder abgelaufen": "Room not found or expired",
+  "ungültiger Code": "Invalid code",
+  "Raum ist voll": "The room is full",
+};
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -7,7 +24,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Fehler ${res.status}`);
+  if (!res.ok) {
+    const { error } = data as { error?: string };
+    throw new Error((EN && error ? MELDUNGEN[error] : error) ?? tx(`Fehler ${res.status}`, `Error ${res.status}`));
+  }
   return data as T;
 }
 

@@ -7,8 +7,9 @@
  * Server: raumdienst/server.mjs (/statistik/<b|s>.<slug>).
  */
 import type { UserZuordnung, Zuordnung } from "@/types";
+import { tx } from "@/lib/sprache";
 
-const BASE = process.env.NEXT_PUBLIC_RAUM_API ?? (process.env.NEXT_PUBLIC_BASE_PATH ? "/jobs-api" : "/raum-api"); // gleiche Herkunft, nginx reicht an den Raumdienst weiter
+const BASE = process.env.NEXT_PUBLIC_RAUM_API ?? (process.env.NEXT_PUBLIC_GRUNDPFAD ? "/jobs-api" : "/raum-api"); // gleiche Herkunft, nginx reicht an den Raumdienst weiter
 
 export interface Grund {
   id: string;
@@ -18,17 +19,17 @@ export interface Grund {
 /** IDs müssen zu GRUENDE in raumdienst/server.mjs passen. */
 export const GRUENDE: Record<Zuordnung, Grund[]> = {
   ki: [
-    { id: "k-routine", label: "Immer gleicher Ablauf" },
-    { id: "k-daten", label: "Viele Daten auswerten" },
-    { id: "k-schneller", label: "Geht schneller & billiger" },
-    { id: "k-gibts-schon", label: "Gibt es schon als Tool" },
+    { id: "k-routine", label: tx("Immer gleicher Ablauf", "Always the same steps") },
+    { id: "k-daten", label: tx("Viele Daten auswerten", "Lots of data to analyze") },
+    { id: "k-schneller", label: tx("Geht schneller & billiger", "Faster & cheaper") },
+    { id: "k-gibts-schon", label: tx("Gibt es schon als Tool", "Already exists as a tool") },
   ],
   mensch: [
-    { id: "m-gefuehl", label: "Braucht Gefühl & Vertrauen" },
-    { id: "m-risiko", label: "Fehler wären zu riskant" },
-    { id: "m-haftung", label: "Jemand muss verantworten" },
-    { id: "m-haende", label: "Braucht Hände & Fingerspitzengefühl" },
-    { id: "m-einzelfall", label: "Jeder Fall ist anders" },
+    { id: "m-gefuehl", label: tx("Braucht Gefühl & Vertrauen", "Needs feeling & trust") },
+    { id: "m-risiko", label: tx("Fehler wären zu riskant", "Mistakes would be too risky") },
+    { id: "m-haftung", label: tx("Jemand muss verantworten", "Somebody has to be responsible") },
+    { id: "m-haende", label: tx("Braucht Hände & Fingerspitzengefühl", "Needs hands & a fine touch") },
+    { id: "m-einzelfall", label: tx("Jeder Fall ist anders", "Every case is different") },
   ],
 };
 
@@ -55,7 +56,7 @@ export function einheitKey(art: "beruf" | "studium", slug: string): string {
 
 export async function ladeStatistik(key: string): Promise<Statistik> {
   const res = await fetch(`${BASE}/statistik/${encodeURIComponent(key)}`);
-  if (!res.ok) throw new Error(`Fehler ${res.status}`);
+  if (!res.ok) throw new Error(tx(`Fehler ${res.status}`, `Error ${res.status}`));
   return res.json();
 }
 
@@ -101,7 +102,7 @@ export function sendeStatistik(key: string, zuordnung: UserZuordnung, gruende: G
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ z, g: gruende, vorher: zuletztGesendet(key) }),
     });
-    if (!res.ok) throw new Error(`Fehler ${res.status}`);
+    if (!res.ok) throw new Error(tx(`Fehler ${res.status}`, `Error ${res.status}`));
     merkeGesendet(key, { z, g: gruende });
     return res.json();
   };
