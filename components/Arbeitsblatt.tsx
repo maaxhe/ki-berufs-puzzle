@@ -21,7 +21,7 @@ export default function Arbeitsblatt({
 }) {
   const fragen = diskussionsfragen(einheit);
   return (
-    <div className="blatt mx-auto my-8 max-w-[52rem] rounded-2xl border-2 border-rule px-5 py-8 sm:px-8 print:my-0 print:max-w-none print:rounded-none print:border-0 print:px-0 print:py-0">
+    <div className="blatt mx-auto my-8 max-w-[52rem] rounded-[5px] border-2 border-rule px-5 py-8 sm:px-8 print:my-0 print:max-w-none print:rounded-none print:border-0 print:px-0 print:py-0">
       <div className="mb-6 flex flex-wrap items-center gap-4 print:hidden">
         <PrintButton label="Drucken / als PDF speichern" />
         <Link

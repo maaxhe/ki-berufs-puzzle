@@ -48,7 +48,7 @@ export default function DropZone({
     <section
       ref={setNodeRef}
       onClick={onZoneClick}
-      className={`flex flex-col overflow-hidden rounded-2xl border-2 transition-colors ${
+      className={`flex flex-col overflow-hidden rounded-[5px] border-2 transition-colors ${
         isOver ? "border-ink" : "border-rule"
       }`}
     >

@@ -339,7 +339,7 @@ export default function ErgebnisView({
       </section>
 
       {groessteAbweichung && (
-        <section className="max-w-[46rem] rounded-xl border-2 border-miss/40 bg-miss-wash p-4">
+        <section className="max-w-[46rem] rounded-[5px] border-2 border-miss/40 bg-miss-wash p-4">
           <p className="text-sm font-semibold text-miss">
             Deine größte Abweichung
           </p>
@@ -440,7 +440,7 @@ export default function ErgebnisView({
             return (
               <li
                 key={task.id}
-                className={`rounded-xl border-2 p-3.5 ${STATUS_STYLE[status]}`}
+                className={`rounded-[5px] border-2 p-3.5 ${STATUS_STYLE[status]}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-[0.95rem] font-semibold leading-snug text-ink">
@@ -451,7 +451,7 @@ export default function ErgebnisView({
                       {task.kontext === "beruf" && " · im Beruf danach"}
                     </span>
                     {task.ueberraschend && (
-                      <span className="ml-2 rounded-xl bg-paper px-1.5 py-0.5 text-sm font-semibold text-ink-2 ring-1 ring-rule">
+                      <span className="ml-2 rounded-[5px] bg-paper px-1.5 py-0.5 text-sm font-semibold text-ink-2 ring-1 ring-rule">
                         Überraschend
                       </span>
                     )}
@@ -528,7 +528,7 @@ export default function ErgebnisView({
                             type="button"
                             aria-pressed={aktiv}
                             onClick={() => waehleGrund(task.id, g.id)}
-                            className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm transition-colors ${
+                            className={`inline-flex min-h-9 items-center gap-1.5 rounded-[7px] border-2 px-3 py-1 text-sm transition-colors ${
                               aktiv
                                 ? "border-ink bg-ink text-paper"
                                 : "border-rule bg-paper text-ink hover:border-ink"
@@ -617,7 +617,7 @@ export default function ErgebnisView({
         <button
           type="button"
           onClick={handleExport}
-          className="ml-auto inline-flex items-center gap-2 rounded-full border-2 border-ink px-4 py-2 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
+          className="ml-auto inline-flex items-center gap-2 rounded-[7px] border-2 border-ink px-4 py-2 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           <svg
             width="18"

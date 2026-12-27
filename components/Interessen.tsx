@@ -55,10 +55,14 @@ export default function Interessen() {
                     <Link href={`/puzzle/${b.slug}`}>{b.title}</Link>
                   </h3>
                   <dl>
-                    <dt className="text-ki">Nimmt dir eine KI am ehesten ab</dt>
-                    <dd>{sortiert[0].title}</dd>
-                    <dt className="text-mensch">Dafür brauchen sie dich</dt>
-                    <dd>{sortiert[sortiert.length - 1].title}</dd>
+                    <div className="bg-ki-wash">
+                      <dt className="text-ki">Nimmt dir eine KI am ehesten ab</dt>
+                      <dd>{sortiert[0].title}</dd>
+                    </div>
+                    <div className="bg-mensch-wash">
+                      <dt className="text-mensch">Dafür brauchen sie dich</dt>
+                      <dd>{sortiert[sortiert.length - 1].title}</dd>
+                    </div>
                   </dl>
                   <span className="weiter" aria-hidden="true">
                     Selbst sortieren

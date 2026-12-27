@@ -2,8 +2,7 @@
   display: none;
   width: 100%;
   height: auto;
-  border: 2px solid var(--c-ink);
-  border-radius: 18px;
+  border-radius: 4px;
 }
 @media (min-width: 56rem) {
   .hero-zeichnung {

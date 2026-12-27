@@ -82,7 +82,7 @@ export default function BerufListe<K extends string>({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Suchen …"
           aria-label="Suchen"
-          className="w-full max-w-[26rem] rounded-xl border-2 border-rule bg-paper px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="w-full max-w-[26rem] rounded-[5px] border-2 border-rule bg-paper px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
 
         <div className="relative -mx-4 sm:mx-0">
@@ -95,7 +95,7 @@ export default function BerufListe<K extends string>({
             type="button"
             onClick={() => setAktivKategorie(null)}
             aria-pressed={aktivKategorie === null}
-            className={`shrink-0 rounded-full border-2 px-3.5 py-1.5 text-sm transition-colors ${
+            className={`shrink-0 rounded-[7px] border-2 px-3.5 py-1.5 text-sm transition-colors ${
               aktivKategorie === null
                 ? "border-ink bg-ink text-paper"
                 : "border-rule text-ink-2 hover:border-ink hover:text-ink"
@@ -113,7 +113,7 @@ export default function BerufListe<K extends string>({
                   setAktivKategorie((cur) => (cur === kat ? null : kat))
                 }
                 aria-pressed={aktivKategorie === kat}
-                className={`shrink-0 rounded-full border-2 px-3.5 py-1.5 text-sm transition-colors ${
+                className={`shrink-0 rounded-[7px] border-2 px-3.5 py-1.5 text-sm transition-colors ${
                   aktivKategorie === kat
                     ? "border-ink bg-ink text-paper"
                     : "border-rule text-ink-2 hover:border-ink hover:text-ink"
@@ -131,7 +131,7 @@ export default function BerufListe<K extends string>({
       </div>
 
       {querTreffer.length > 0 && (
-        <aside className="mt-10 rounded-xl border-2 border-rule bg-paper-2 px-4 py-3">
+        <aside className="mt-10 rounded-[5px] border-2 border-rule bg-paper-2 px-4 py-3">
           <p className="font-display text-base font-bold text-ink">
             Auch gefunden bei {querverweis!.label}
           </p>

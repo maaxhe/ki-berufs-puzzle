@@ -125,14 +125,14 @@ export default function SchnellRunde({
 
   if (!aktuell) {
     return (
-      <div className="mt-8 max-w-[46rem] rounded-2xl border-2 border-rule bg-paper-2 p-6">
+      <div className="mt-8 max-w-[46rem] rounded-[5px] border-2 border-rule bg-paper-2 p-6">
         <p className="font-display text-xl font-semibold text-ink">
           Alles sortiert.
         </p>
         <button
           type="button"
           onClick={onFinish}
-          className="mt-4 rounded-full border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
+          className="mt-4 rounded-[7px] border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
         >
           Ergebnis ansehen
         </button>
@@ -152,7 +152,7 @@ export default function SchnellRunde({
       ? dx > 0
         ? "border-ki bg-ki-wash"
         : "border-mensch bg-mensch-wash"
-      : "border-ink bg-paper";
+      : "border-transparent bg-flaeche";
 
   return (
     <div className="mt-8 max-w-[34rem]">
@@ -198,7 +198,7 @@ export default function SchnellRunde({
             transform: `translateX(${dx}px) rotate(${neigung * 6}deg)`,
             touchAction: "pan-y",
           }}
-          className={`select-none rounded-2xl border-2 p-6 sm:p-7 ${tint} ${
+          className={`select-none rounded-[5px] border-2 p-6 sm:p-7 ${tint} ${
             dx === 0 ? "transition-transform" : ""
           } ${reveal ? "" : "cursor-grab active:cursor-grabbing"}`}
         >
@@ -221,14 +221,14 @@ export default function SchnellRunde({
             <button
               type="button"
               onClick={() => antworten("mensch")}
-              className="min-h-14 rounded-xl bg-mensch px-4 py-3 text-base font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="min-h-14 rounded-[5px] bg-mensch px-4 py-3 text-base font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               <span aria-hidden="true">← </span>Mensch
             </button>
             <button
               type="button"
               onClick={() => antworten("ki")}
-              className="min-h-14 rounded-xl bg-ki px-4 py-3 text-base font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="min-h-14 rounded-[5px] bg-ki px-4 py-3 text-base font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               KI<span aria-hidden="true"> →</span>
             </button>
@@ -242,7 +242,7 @@ export default function SchnellRunde({
         <div
           role="status"
           aria-live="polite"
-          className={`mt-5 rounded-xl border-2 p-4 ${
+          className={`mt-5 rounded-[5px] border-2 p-4 ${
             status === "ok"
               ? "border-ok/40 bg-ok-wash"
               : status === "miss"
@@ -289,7 +289,7 @@ export default function SchnellRunde({
           </p>
           {aktuell.ueberraschend && (
             <p className="mt-3 text-sm font-semibold text-ink">
-              <span className="rounded-xl bg-paper px-1.5 py-0.5 ring-1 ring-rule">
+              <span className="rounded-[5px] bg-paper px-1.5 py-0.5 ring-1 ring-rule">
                 Überraschung
               </span>{" "}
               Hier führt „Verwaltung = KI, Beziehung = Mensch“ in die Irre.
@@ -299,7 +299,7 @@ export default function SchnellRunde({
             ref={weiterRef}
             type="button"
             onClick={weiter}
-            className="mt-4 w-full rounded-full border-[3px] border-ink bg-ink px-5 py-3 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink sm:w-auto"
+            className="mt-4 w-full rounded-[7px] border-[3px] border-ink bg-ink px-5 py-3 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink sm:w-auto"
           >
             {letzte ? "Ergebnis ansehen" : "Weiter"}{" "}
             <span aria-hidden="true">→</span>

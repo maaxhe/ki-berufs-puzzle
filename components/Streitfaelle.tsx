@@ -105,7 +105,7 @@ export default function Streitfaelle({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl border-2 border-rule px-3 py-2 font-semibold text-ink hover:border-ink"
+            className="min-h-11 rounded-[5px] border-2 border-rule px-3 py-2 font-semibold text-ink hover:border-ink"
           >
             Beenden (Esc)
           </button>
@@ -170,7 +170,7 @@ export default function Streitfaelle({
           )}
 
           {phase === 2 && (
-            <div className="mt-8 max-w-[44rem] rounded-2xl border-2 border-rule bg-paper-2 p-5">
+            <div className="mt-8 max-w-[44rem] rounded-[5px] border-2 border-rule bg-paper-2 p-5">
               <p className="font-display text-xl font-semibold text-ink">
                 Das Modell:{" "}
                 {modell === "ki" ? "eher KI" : "eher Mensch"}
@@ -194,14 +194,14 @@ export default function Streitfaelle({
             type="button"
             onClick={zurueck}
             disabled={index === 0 && phase === 0}
-            className="min-h-12 rounded-full border-2 border-ink px-5 py-2.5 text-base font-semibold text-ink hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-2 disabled:hover:bg-transparent"
+            className="min-h-12 rounded-[7px] border-2 border-ink px-5 py-2.5 text-base font-semibold text-ink hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-2 disabled:hover:bg-transparent"
           >
             ← Zurück
           </button>
           <button
             type="button"
             onClick={vor}
-            className="min-h-12 rounded-full border-[3px] border-ink bg-ink px-6 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
+            className="min-h-12 rounded-[7px] border-[3px] border-ink bg-ink px-6 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
           >
             {letzterSchritt
               ? "Fertig"

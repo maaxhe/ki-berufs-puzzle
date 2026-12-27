@@ -19,7 +19,7 @@ export default function VideoEmbed({
 
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden rounded-2xl border-2 border-rule bg-flaeche">
+      <div className="relative aspect-video overflow-hidden rounded-[5px] border-2 border-rule bg-flaeche">
         {aktiv ? (
           <iframe
             className="absolute inset-0 h-full w-full"
