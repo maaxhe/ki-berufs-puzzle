@@ -214,15 +214,7 @@ h3 {
   --c-linie: #8196e0;
 }
 
-/* Startseite: zwei gleich große Wege und Codefeld, identisch zum Dilemma (coxilab.de/dilemma) */
-.wege{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1.75rem}
-.weg{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem 1.2rem 1.2rem;border:3px solid var(--c-ink);border-radius:7px;background:var(--c-ink);color:var(--c-paper);text-decoration:none;transition:transform .15s}
-.weg strong{font-family:var(--font-kopf);font-weight:800;font-size:1.9rem;line-height:1.05}
-.weg span{font-size:1rem;line-height:1.4}
-.weg.hell{border-width:2px;background:var(--c-karte);color:var(--c-ink)}
-.weg:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.weg:hover{transform:translateY(-1px)}
-@media (max-width:30rem){.wege{grid-template-columns:1fr}}
+/* Startseite: Codefeld, identisch zum Dilemma (coxilab.de/dilemma) */
 .beitritt{max-width:34rem;margin-top:1.6rem;padding:1rem 1.2rem 1.2rem;background:var(--c-flaeche);border-radius:4px}
 .beitritt label{display:block;font-weight:800;font-size:1.1rem;margin-bottom:.6rem}
 .beitritt .zeile{display:flex;gap:.6rem;flex-wrap:wrap}
