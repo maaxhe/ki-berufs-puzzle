@@ -18,7 +18,8 @@ const gueltig = (v: string | null): v is Stufe => v === "unter" || v === "mittel
 
 function lesen(): Stufe {
   if (gewaehlt) return gewaehlt;
-  let v: string | null = new URLSearchParams(window.location.search).get("stufe");
+  // Im Schülermodus (public/klasse.js) steht die Klasse fest.
+  let v: string | null = window.coxStufe ?? new URLSearchParams(window.location.search).get("stufe");
   if (!gueltig(v)) {
     try {
       v = localStorage.getItem(KEY);

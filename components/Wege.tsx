@@ -40,7 +40,7 @@ export default function Wege() {
   return (
     <div className="max-w-[34rem]">
       <div className="wege">
-        <Link className="weg" href="/klasse">
+        <Link className="weg" href="/klasse" data-lehrkraft="">
           <strong>Mit einer Gruppe</strong>
           <span>Raum öffnen, alle sortieren per Handy. Ihr seht, wo ihr euch einig seid und wo nicht.</span>
         </Link>

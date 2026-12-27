@@ -56,6 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <meta name="color-scheme" content="dark light" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Schülermodus: muss vor dem ersten Zeichnen laufen, sonst blitzen Klassenwahl und Umsteigeleiste auf. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/klasse.js`} />
       </head>
       <body className="min-h-full">
         <ThemeRoot>

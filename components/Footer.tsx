@@ -19,7 +19,7 @@ export default function Footer() {
           <Link href="/praxis" className={LINK}>Aus der Praxis</Link>
           <Link href="/studium" className={LINK}>Alle Studiengänge</Link>
           <Link href="/studium-vergleich" className={LINK}>Studiengänge im Vergleich</Link>
-          <Link href="/lehrkraefte" className={LINK}>Für Lehrkräfte</Link>
+          <Link href="/lehrkraefte" data-lehrkraft="" className={LINK}>Für Lehrkräfte</Link>
           <Link href="/methodik" className={LINK}>Methodik</Link>
           <Link href="/entstehung" className={LINK}>Wie dieses Tool entstanden ist</Link>
         </nav>
@@ -40,7 +40,7 @@ export default function Footer() {
         </p>
 
         <nav className="mt-6 flex flex-wrap gap-x-6 border-t-2 border-rule pt-3 text-base" aria-label="coxilab">
-          <a href="https://coxilab.de/" className={LINK}>coxilab</a>
+          <a href="https://coxilab.de/" data-lehrkraft="" className={LINK}>coxilab</a>
           <a href="https://coxilab.de/impressum/" className={LINK}>Impressum</a>
           <a href="https://coxilab.de/impressum/#puzzle" className={LINK}>Datenschutz</a>
         </nav>

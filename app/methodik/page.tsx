@@ -283,7 +283,7 @@ export default function MethodikPage() {
           </ol>
         </section>
 
-        <section className="space-y-2 border-t-2 border-rule pt-6">
+        <section data-lehrkraft="" className="space-y-2 border-t-2 border-rule pt-6">
           <h2 className="font-display text-sm font-semibold text-ink">
             Für Lehrkräfte
           </h2>

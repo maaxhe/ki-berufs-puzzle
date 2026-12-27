@@ -20,7 +20,7 @@ export default function Home() {
           Was kann KI in deinem Beruf? Und was bleibt menschlich?
         </h1>
         <p className="prose-text mt-6 text-ink">
-          Wähl deine Klasse und probier es aus. Danach kannst du 35 Berufe selbst
+          Probier es aus. Danach kannst du 35 Berufe selbst
           sortieren und siehst, wie Arbeitsmarktforschung dieselben Aufgaben
           einschätzt.
         </p>
