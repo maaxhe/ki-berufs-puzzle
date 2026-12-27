@@ -1,5 +1,5 @@
 // Bauernhof aus Papier, 720 × 400. Jede Aufgabe hat einen eigenen Menschen und ein eigenes, echtes Gerät.
-import { A, F, INK, K, P, R, T } from "./feder.js";
+import { A, F, INK, K, P, R, T, muster } from "./feder.js";
 import { BLAU, BLECH, BLECH_TIEF, GELB, GRUEN, HOLZ, NACHT, ORANGE, PETROL, ROT, VIOLETT, WEISS, an, gesicht, hand, kegel, kopf, schirm, schuh } from "./gemein.js";
 
 const ROSA = "#e9a79b";
@@ -49,6 +49,8 @@ export function hof() {
   F(P([-10, 54], [70, 24], [146, 48], [222, 98], [-10, 98]), "#c9573f");
   A(P([-14, 96], [-14, 40], [70, 12], [150, 38], [232, 92], [222, 104], [146, 54], [70, 30], [-6, 60]), "#6d2f2a");
   A(R(52, 52, 38, 32), WEISS); F(R(57, 57, 28, 22), "#5f3b22"); F("M57 79C60 68 80 66 85 79Z", GELB);
+  // Die Hofkatze wartet im Heu auf die Milch
+  F("M62 80C60 70 64 66 63 59L67 62.4H73L77 59C76 66 80 70 78 80Z", "#d98a3c"); F(K(67.6, 67, 1.1, 1.4), INK); F(K(72.6, 67, 1.1, 1.4), INK); T("M69 70.2l1.1 1l1.1 -1M63.6 69.4l-4 -.8M76.4 69.4l4 -.8", 0.8);
   T("M174 140V244M-6 141H176", 6, WEISS);
   an(136, 238, 1.12, () => kuh({}), 0, -1.12);
   // Kranke Kuh auf der Weide, lässt den Kopf hängen
@@ -112,7 +114,7 @@ const unkraut = () => {
 /** Bauer mit Schiebermütze auf dem Melkschemel, schaut nach links zur Kuh. */
 const melker = () => {
   T("M-4 -18L-9 0M8 -18L12 0", 3, HOLZ); A(R(-9, -21, 22, 5), HOLZ);
-  A("M-6 -52C-2 -55 8 -54 11 -48C14 -38 14 -28 13 -20H-6C-9 -30 -9 -44 -6 -52Z", BLAU);
+  muster("M-6 -52C-2 -55 8 -54 11 -48C14 -38 14 -28 13 -20H-6C-9 -30 -9 -44 -6 -52Z", BLAU, "karo", { tinte: "#a9c4dc", weite: 5, dreh: 6 });
   T("M6 -22L-14 -24L-13 -4", 7.4, "#5c4a3c"); schuh(-14, 0, "#6b7f3a", -1.2);
   F(P([-18, -5], [-8, -5], [-8, -14], [-18, -14]), "#6b7f3a");
   T("M4 -48C-2 -40 -8 -37 -18 -37", 5.2, BLAU); hand(-20, -37, "#e2b08c", 2.6);
@@ -217,7 +219,7 @@ export const HOF = {
 /** Derselbe Bauer wie auf dem Schemel, hier passt er nur auf. */
 function bauerStehend() {
   T("M-3 -24L-4 -4M5 -24L6 -4", 6, "#5c4a3c"); schuh(-5, 0, "#6b7f3a", -1.2); schuh(5, 0, "#6b7f3a", 1.2);
-  A("M-8 -48C-4 -51 6 -51 9 -48C11 -40 11 -30 10 -21H-9C-10 -30 -10 -40 -8 -48Z", BLAU);
+  muster("M-8 -48C-4 -51 6 -51 9 -48C11 -40 11 -30 10 -21H-9C-10 -30 -10 -40 -8 -48Z", BLAU, "karo", { tinte: "#a9c4dc", weite: 5, dreh: 6 });
   T("M-7 -45C-13 -38 -12 -32 -4 -31", 5, BLAU); T("M8 -45C14 -38 13 -32 4 -29", 5, BLAU); hand(-3, -31, "#e2b08c", 2.4); hand(3, -28.6, "#e2b08c", 2.4);
   T("M0 -49V-53", 4.6, "#e2b08c"); kopf(-1, -59, "#e2b08c", 5.6, 6.6); gesicht(-1, -58, { v: -1.8 }); T("M-5 -52.6C-2 -50.8 2 -51 4 -55", 2.4, "#a8876a");
   A("M-12 -62C-7 -69 5 -70 6 -62L5 -59C1 -62 -5 -61 -12 -62Z", "#4c5a68");

@@ -1,5 +1,5 @@
 // Schulküche aus Papier, 720 × 400. Jede Aufgabe hat einen eigenen Menschen und ein eigenes, echtes Gerät.
-import { A, F, INK, K, P, R, T, W } from "./feder.js";
+import { A, F, INK, K, P, R, T, W, muster } from "./feder.js";
 import { mensch } from "./leute.js";
 import { BLAU, BLECH, BLECH_TIEF, GELB, GRUEN, HOLZ, NACHT, ORANGE, PETROL, ROT, VIOLETT, WEISS, an, gesicht, hand, kegel, kopf, schirm, schuh } from "./gemein.js";
 
@@ -82,6 +82,8 @@ export function kuecheVorn() {
   for (const x of [54, 168, 396]) T(`M${x - 12} 229h24`, 3.4, "#e6dff8");
   F(R(230, 222, 114, 38), NACHT); for (const x of [250, 272, 294, 316]) F(K(x, 230, 4), WEISS); F(R(244, 240, 86, 16), "#e08a3c");
   A(R(-6, 204, 488, 13), "#d9a868");
+  // Geschirrtuch, über die Kante gehängt
+  muster("M351 203L379 204L382 250L366 246L350 252Z", WEISS, "karo", { tinte: ROT, weite: 7, dreh: 5 });
   // Möhren und Brett
   A(P([102, 205], [196, 204], [192, 197], [108, 198]), "#a8703c");
   moehre(162, 190, 1.2, 4); moehre(166, 180, 1, -9);
@@ -102,9 +104,10 @@ export function theke() {
   A(P([250, 319], [330, 319], [324, 304], [256, 304]), BLECH); F("M260 306C268 293 280 300 290 294S314 297 320 306Z", "#7fae52");
 }
 export function kinder() {
-  an(402, 394, 1.46, () => mensch(11, { hemd: GELB }), 0, -1.46);
-  an(456, 392, 1.5, () => mensch(9, { hemd: ROT, mund: 1 }), 0, -1.5);
-  an(504, 397, 1.44, () => mensch(10, { hemd: PETROL }), 0, -1.44);
+  // Eine winkt der Köchin, einer schaut noch aufs Handy
+  an(488, 378, 1.38, () => mensch(13, { hemd: PETROL, mund: 0 }));
+  an(441, 386, 1.46, () => mensch(12, { hemd: ROT }), 0, -1.46);
+  an(396, 397, 1.5, () => mensch(11, { hemd: GELB }), 0, -1.5);
 }
 export function spuele() {
   A(R(536, 312, 196, 96), BLECH);

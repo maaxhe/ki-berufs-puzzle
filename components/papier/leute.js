@@ -1,4 +1,4 @@
-// Zwölf Menschen, jeder einzeln gezeichnet: eigene Größe, eigener Körper, eigene Haltung.
+// Fünfzehn Menschen, jeder einzeln gezeichnet: eigene Größe, eigener Körper, eigene Haltung.
 // Füße auf (0, 0), ein Erwachsener ist gut 62 hoch. Farbe der Kleidung kommt von außen, damit eine Szene sie bestimmen kann.
 import { T, F, K, INK } from "./feder.js";
 
@@ -178,13 +178,49 @@ const LEUTE = [
     F("M-6.8 -38.4C-7.8 -46.8 -2.4 -47.6 -.6 -47.4C1.4 -47.6 6.6 -46.6 5.6 -38.4C4.6 -41.4 2.4 -43.6 -.6 -44.4C-3.8 -43.6 -6 -41.4 -6.8 -38.4Z", haar);
     gesicht(-0.6, -38.4, haut, { mund, tief: 2.8 });
   },
+  // 12: Mädchen in Latzhose, winkt
+  ({ hemd, haut, haar, mund, kittel }) => {
+    const h = kittel ? "#fdfcf7" : hemd;
+    T("M-2.6 -18L-3.4 -4M2.8 -18L4.2 -4", 4.8, "#3f5f86"); schuh(-4, 0, 1, "#e3b23c"); schuh(4, 0, 1, "#e3b23c");
+    F("M-6.4 -36C-4 -38.6 4 -38.6 6.6 -36L6.8 -20H-6.8Z", h); T("M.2 -36V-39", 3.4, haut);
+    F("M-4.4 -30.6H4.6L7.4 -15.4H-7.2Z", "#3f5f86"); T("M-3.8 -30L-5 -36.4M4 -30L5.2 -36.4", 1.6, "#3f5f86"); T("M-2.4 -26.6H2.6V-23H-2.4Z", 0.8, "#27405f");
+    T("M5.8 -34.4C10.6 -35.6 13 -41 13.2 -47", 4, h); hand(13.4, -49.6, haut, 2.1); T("M17 -53l2.4 -1.8M17.8 -49.4l2.8 .2", 0.9, INK, 0, 0.6);
+    T("M-5.8 -34.4C-9.6 -30 -10 -25 -8.8 -20.6", 4, h); hand(-8.6, -18.6, haut, 1.9);
+    F("M-5.6 -43.6C-5.8 -50 6 -50 5.8 -43.6C5.8 -39 3.4 -36.8 .2 -36.8S-5.6 -39 -5.6 -43.6Z", haut);
+    F("M-7.2 -38.4C-9.4 -50 -3.4 -53.6 .6 -53.4C6 -53.4 9.6 -49 7.4 -38.8L4.9 -39.6C5.6 -43 5.2 -45.4 4 -47.2C.8 -45.4 -3.4 -45.4 -4.8 -46C-5.4 -43.6 -5.4 -41 -4.9 -39Z", haar);
+    gesicht(0.2, -42.6, haut, { mund, richtung: 0.5, tief: 2.7 });
+  },
+  // 13: Junge mit Kopfhörern, schaut aufs Handy
+  ({ hemd, haut, haar, mund, kittel }) => {
+    const h = kittel ? "#fdfcf7" : hemd;
+    T("M-3.6 -18L-4 -4M3.6 -18L4.4 -4", 6, "#5c5148"); schuh(-4.8, 0, 1.1, "#fdfcf7"); schuh(4, 0, 1.1, "#fdfcf7");
+    F("M-8 -36.4C-5 -39.4 5.6 -39.4 8.4 -36.4C10.6 -30 10.6 -22 9 -15.6H-8.8C-10.4 -22 -10.4 -30 -8 -36.4Z", h);
+    F("M-6.6 -44.6C-6.8 -52 7 -52 6.8 -44.6C7 -39.6 4 -37.4 .2 -37.4S-6.8 -39.6 -6.6 -44.6Z", haut);
+    F("M-6.9 -45.6C-8 -55.4 7.4 -56.4 7.2 -46C5.6 -49.4 1 -50.4 -3 -49.4C-5 -49 -6 -47.8 -6.9 -45.6Z", haar);
+    T("M-7 -45C-8.8 -58.8 9.2 -58.8 7.4 -45", 1.8, "#c9473f"); F(K(-7, -44, 2, 2.9), "#c9473f"); F(K(7.4, -44, 2, 2.9), "#c9473f");
+    gesicht(0.2, -42.6, haut, { mund, tief: 2.6 });
+    T("M-7.4 -34C-12.6 -29 -10.4 -23.6 -3.6 -24.4M8 -34C13 -29 11 -23.4 4.8 -24", 4.4, h); T("M-8 -31C-9.6 -28.6 -9 -27 -6 -26.6M8.4 -31C10.2 -28.6 9.6 -27 7 -26.4", 0.85, INK, 0, 0.45);
+    F("M-2.2 -30L3.2 -30.4L3.8 -21.8L-1.6 -21.4Z", INK); hand(-2.4, -24, haut, 1.9); hand(4, -23.8, haut, 1.9);
+  },
+  // 14: Mädchen im Schneidersitz mit Buch
+  ({ hemd, haut, haar, mund, kittel }) => {
+    const h = kittel ? "#fdfcf7" : hemd;
+    F("M5 -41C12 -42 13 -33 9.8 -28.4C9.4 -33 8 -36 5 -37Z", haar);
+    F("M-6 -27C-3 -29.6 4 -29.6 6.4 -27L7.2 -7H-6.8Z", h);
+    F("M-14 -3.4C-13 -10 -4 -12 .2 -10C5 -12 14 -10 15 -3.4C11 .6 -10 .6 -14 -3.4Z", "#4a5a7a"); T("M-8 -2.4L4 -5.6", 0.9, INK, 0, 0.5); schuh(-9, 0.4, 0.95, "#b5432f"); schuh(7.6, 0.4, 0.95, "#b5432f");
+    T("M-5.6 -25C-10.8 -20 -10.8 -15 -7.4 -12.4M6 -25C11.4 -20 11.4 -15 8 -12.4", 3.9, h);
+    F("M-7.4 -18.4L.2 -15.6L7.8 -18.4V-9L.2 -6.2L-7.4 -9Z", "#c9473f"); F("M-6.6 -18.8L.2 -16.4L7 -18.8V-17L.2 -14.6L-6.6 -17Z", "#fdfcf7"); hand(-7.4, -12.6, haut, 1.8); hand(7.8, -12.6, haut, 1.8);
+    F("M-5.4 -34.4C-5.6 -41 5.8 -41 5.6 -34.4C5.6 -30 3.2 -28 .2 -28S-5.4 -30 -5.4 -34.4Z", haut);
+    F("M-6.2 -33.6C-7.6 -42.6 -1 -44.6 1.6 -43.8C6.6 -43.6 8 -38.6 6.4 -34C4.8 -37.4 2 -39.2 -.6 -39.4C-3 -38.8 -5 -37 -6.2 -33.6Z", haar);
+    gesicht(0.2, -33.4, haut, { mund, tief: 2.7 });
+  },
 ];
-const HAUT = ["#e9bd9c", "#f0cdb6", "#d99f78", "#c48c6a", "#875640", "#efcdb4", "#c99069", "#8f5c42", "#e2b08c", "#a2694b", "#f0cdb6", "#c48c6a"];
-const HAAR = ["#4a2f22", "#8a3f24", "#7b7068", "#241a1c", "#1f1a1c", "#e6e8e8", "#241a1c", "#1d1719", "#3a2a22", "#241a1c", "#c98a3c", "#3a241c"];
+const HAUT = ["#e9bd9c", "#f0cdb6", "#d99f78", "#c48c6a", "#875640", "#efcdb4", "#c99069", "#8f5c42", "#e2b08c", "#a2694b", "#f0cdb6", "#c48c6a", "#eec3a4", "#d99f78", "#6f4634"];
+const HAAR = ["#4a2f22", "#8a3f24", "#7b7068", "#241a1c", "#1f1a1c", "#e6e8e8", "#241a1c", "#1d1719", "#3a2a22", "#241a1c", "#c98a3c", "#3a241c", "#6b3f24", "#2a1f1a", "#1d1719"];
 export const ZAHL = LEUTE.length;
 /** Wer in einer Szene mit Erwachsenen auftaucht, und wer auf dem Schulhof. */
 export const GROSSE = [0, 1, 2, 7, 5, 4, 8, 6];
-export const KINDER = [9, 3, 10, 11, 4];
+export const KINDER = [9, 3, 10, 11, 4, 12, 13, 14];
 export function mensch(nr, { hemd, mund = 1, kittel = false, grau = false }) {
   const i = ((nr % ZAHL) + ZAHL) % ZAHL;
   LEUTE[i]({ hemd, mund, kittel, haut: HAUT[i], haar: grau ? "#dfe3e6" : HAAR[i] });
