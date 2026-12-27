@@ -33,10 +33,10 @@ export default function Header() {
   const klasseAktiv = pathname === "/klasse";
 
   const tab = (aktiv: boolean, farbe?: "beruf" | "uni") => {
-    const basis = "inline-flex min-h-11 shrink-0 items-center rounded-full border-2 px-4 py-1.5 text-[0.95rem] font-semibold leading-none transition-colors";
-    if (farbe === "beruf") return `${basis} border-beruf ${aktiv ? "bg-beruf text-paper" : "text-beruf hover:bg-flaeche"}`;
-    if (farbe === "uni") return `${basis} border-uni ${aktiv ? "bg-uni text-paper" : "text-uni hover:bg-flaeche"}`;
-    return `${basis} ${aktiv ? "border-ink bg-ink text-paper" : "border-rule text-ink hover:bg-flaeche"}`;
+    const basis = "inline-flex min-h-11 shrink-0 items-center border-b-4 px-1 pt-1 text-[1.05rem] font-semibold leading-none transition-colors";
+    if (farbe === "beruf") return `${basis} ${aktiv ? "border-beruf text-beruf" : "border-transparent text-ink hover:border-rule"}`;
+    if (farbe === "uni") return `${basis} ${aktiv ? "border-uni text-uni" : "border-transparent text-ink hover:border-rule"}`;
+    return `${basis} ${aktiv ? "border-ink text-ink" : "border-transparent text-ink hover:border-rule"}`;
   };
   const berufeLink = (
     <Link href="/" aria-current={!studiumAktiv && pathname === "/" ? "page" : undefined} className={tab(!studiumAktiv && !praxisAktiv && !erkenntnisseAktiv && !klasseAktiv, "beruf")}>
@@ -62,7 +62,7 @@ export default function Header() {
     <Link
       href="/klasse"
       aria-current={klasseAktiv ? "page" : undefined}
-      className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[3px] border-ink bg-ink px-4 py-1.5 text-[0.95rem] font-bold leading-none text-paper transition-colors hover:bg-paper hover:text-ink"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-[7px] border-[3px] border-ink bg-ink px-4 py-1.5 text-[0.95rem] font-bold leading-none text-paper transition-colors hover:bg-paper hover:text-ink"
     >
       Klasse starten
     </Link>
@@ -72,7 +72,7 @@ export default function Header() {
   const werkzeugeLink = process.env.NEXT_PUBLIC_PORTAL_URL && (
     <a
       href={process.env.NEXT_PUBLIC_PORTAL_URL}
-      className="inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-rule px-3 py-1 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-[7px] border-2 border-rule px-3 py-1 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
     >
       ← Werkzeuge
     </a>
@@ -102,7 +102,7 @@ export default function Header() {
           </div>
         </div>
         <nav
-          className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 pb-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-3 flex items-center gap-4 overflow-x-auto whitespace-nowrap px-4 pb-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Bereich wählen"
         >
           {berufeLink}
@@ -126,7 +126,7 @@ export default function Header() {
         {kopfLinks}
       </div>
       <div className="mx-auto hidden max-w-[64rem] items-center justify-between gap-4 px-4 py-3 sm:flex sm:px-4">
-        <nav className="flex shrink-0 gap-1 whitespace-nowrap text-sm" aria-label="Bereich wählen">
+        <nav className="flex shrink-0 gap-5 whitespace-nowrap text-sm" aria-label="Bereich wählen">
           {berufeLink}
           {studiumLink}
         </nav>

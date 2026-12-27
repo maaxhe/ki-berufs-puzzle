@@ -310,7 +310,7 @@ export default function TaskPuzzle({
               setModus(id);
               setSelectedId(null);
             }}
-            className={`min-h-11 rounded-full border-2 px-4 py-1.5 text-base font-semibold transition-colors ${
+            className={`min-h-11 rounded-[7px] border-2 px-4 py-1.5 text-base font-semibold transition-colors ${
               modus === id
                 ? "border-ink bg-ink text-paper"
                 : "border-rule text-ink hover:border-ink"
@@ -322,7 +322,7 @@ export default function TaskPuzzle({
       </div>
 
       {modus === "alle" && (
-        <p className="mt-4 max-w-[46rem] rounded-xl border-2 border-rule bg-paper-2 px-3 py-2.5 text-sm text-ink sm:hidden">
+        <p className="mt-4 max-w-[46rem] rounded-[5px] border-2 border-rule bg-paper-2 px-3 py-2.5 text-sm text-ink sm:hidden">
           <span className="font-semibold">So sortierst du auf dem Handy:</span>{" "}
           Entweder <span className="font-semibold">Karte antippen</span>, dann{" "}
           <span className="font-semibold">Spalte antippen</span>. Oder du ziehst die
@@ -333,7 +333,7 @@ export default function TaskPuzzle({
       {selectedId && (
         <p
           role="status"
-          className="mt-6 rounded-xl border-2 border-rule bg-paper-2 px-3 py-2 text-sm text-ink"
+          className="mt-6 rounded-[5px] border-2 border-rule bg-paper-2 px-3 py-2 text-sm text-ink"
         >
           Aufgabe ausgewählt. Tipp jetzt auf eine der beiden Spalten.
         </p>
@@ -454,7 +454,7 @@ export default function TaskPuzzle({
             type="button"
             disabled={!alleZugeordnet}
             onClick={() => setView("ergebnis")}
-            className="ml-auto shrink-0 rounded-full border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink disabled:cursor-not-allowed disabled:border-2 disabled:border-rule disabled:bg-transparent disabled:text-ink-2 sm:ml-0"
+            className="ml-auto shrink-0 rounded-[7px] border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink disabled:cursor-not-allowed disabled:border-2 disabled:border-rule disabled:bg-transparent disabled:text-ink-2 sm:ml-0"
           >
             Ergebnis ansehen
           </button>

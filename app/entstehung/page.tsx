@@ -64,7 +64,7 @@ export default function EntstehungPage() {
               alt="Terminal-Ausschnitt: Claude Code ändert eigenständig CSS-Variablen in app/globals.css, nachdem ich getippt hatte „mache den Kontrast zwischen Beruf und Studium noch etwas deutlicher“."
               width={1962}
               height={1196}
-              className="w-full rounded-xl border-2 border-rule"
+              className="w-full rounded-[5px] border-2 border-rule"
             />
             <figcaption className="text-sm text-ink-2">
               So sieht das in echt aus: Ich tippe „mache den Kontrast

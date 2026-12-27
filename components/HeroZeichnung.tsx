@@ -1,8 +1,13 @@
-import Image from "next/image";
-import schulkueche from "./schulkueche.webp";
+import { zeichne } from "./papier/feder";
+import Papier from "./papier/Papier";
+import { titelbild } from "./papier/titelbild";
 import "./HeroZeichnung.css";
 
-/** Die Schulküche von der Startseite: ein Roboterarm rührt, geschnitten wird von Hand. Dieselbe Zeichnung wie auf coxilab.de. */
+/** Schulküche: Die Köchin schneidet selbst, ein Roboterarm rührt um. */
 export default function HeroZeichnung() {
-  return <Image src={schulkueche} alt="" unoptimized priority className="hero-zeichnung" />;
+  return (
+    <Papier breite={400} hoehe={250} className="hero-zeichnung">
+      <g dangerouslySetInnerHTML={{ __html: zeichne(titelbild, 11) }} />
+    </Papier>
+  );
 }
