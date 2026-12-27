@@ -1,8 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { type Stufe, useStufe } from "@/lib/stufe";
 import { StufenWahl } from "./Stufe";
+import { useStrecke } from "./useStrecke";
+import "./Fahrplan.css";
 
 type Eintrag = { titel: string; href: string; satz: string };
 
@@ -15,24 +18,22 @@ const PROBIEREN: Record<Stufe, Eintrag> = {
 };
 const SORTIEREN: Eintrag = { titel: "Einen Beruf sortieren", href: "#berufe", satz: "Such dir einen von 35 Berufen aus und entscheide bei jeder Aufgabe: Mensch oder KI?" };
 
-function Liste({ eintraege }: { eintraege: Eintrag[] }) {
-  return (
-    <ul className="auswahl-liste">
-      {eintraege.map((e) => (
-        <li key={e.href}>
-          <Link href={e.href} {...(e.href.startsWith("https:") ? { target: "_blank", rel: "noopener" } : {})}>
-            <strong>{e.titel}</strong>
-            <span>{e.satz}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+function halte(eintraege: Eintrag[], lehrkraft?: true) {
+  return eintraege.map((e) => (
+    <li key={(lehrkraft ? "klasse " : "allein ") + e.href} data-lehrkraft={lehrkraft && ""}>
+      <Link className="halt" href={e.href} {...(e.href.startsWith("https:") ? { target: "_blank", rel: "noopener" } : {})}>
+        <span className="halt-titel">{e.titel}</span>
+        <span className="halt-text">{e.satz}</span>
+      </Link>
+    </li>
+  ));
 }
 
-/** Aufbau wie in allen Werkzeugen von coxilab: erst die Klasse, darunter „Mit der ganzen Klasse“ und „Allein oder zu zweit“. */
+/** Aufbau wie in allen Werkzeugen von coxilab: erst die Klasse, darunter „Mit der ganzen Klasse“ und „Allein oder zu zweit“ als Kopfbahnhöfe einer Linie. */
 export default function Auswahl() {
   const stufe = useStufe();
+  const ref = useRef<HTMLUListElement>(null);
+  useStrecke(ref, stufe);
   const umfrage = `https://handzeichen.com/d/puzzle-${KURZ[stufe]}`;
   const zusammen: Eintrag =
     stufe === "unter"
@@ -44,20 +45,23 @@ export default function Auswahl() {
         <p>Für welche Klasse?</p>
         <StufenWahl />
       </div>
-      <section data-lehrkraft="" aria-labelledby="mit-klasse">
-        <h2 id="mit-klasse">Mit der ganzen Klasse</h2>
-        <Liste
-          eintraege={[
+      <ul ref={ref} data-strecke className="fahrplan">
+        <li className="kat" data-lehrkraft="">
+          <h2 className="kat-titel">Mit der ganzen Klasse</h2>
+        </li>
+        {halte(
+          [
             { titel: "Umfrage zum Einstieg", href: `${umfrage}-start`, satz: "Ein paar kurze Fragen, alle stimmen am Handy ab. Ohne Namen und ohne Konto." },
             zusammen,
             { titel: "Umfrage zum Schluss", href: `${umfrage}-schluss`, satz: "Stimmt am Ende noch einmal ab und schaut, was sich bewegt hat." },
-          ]}
-        />
-      </section>
-      <section aria-labelledby="allein">
-        <h2 id="allein">Allein oder zu zweit</h2>
-        <Liste eintraege={stufe === "unter" ? [PROBIEREN.unter] : [PROBIEREN[stufe], SORTIEREN]} />
-      </section>
+          ],
+          true,
+        )}
+        <li className="kat">
+          <h2 className="kat-titel">Allein oder zu zweit</h2>
+        </li>
+        {halte(stufe === "unter" ? [PROBIEREN.unter] : [PROBIEREN[stufe], SORTIEREN])}
+      </ul>
     </div>
   );
 }

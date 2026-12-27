@@ -1,11 +1,12 @@
 /* Haltestellen-Liste mit Bahn (Logik in useStrecke.ts).
    Alle Maße hängen an --sx (Mitte der Linie von links) und --sy (Höhe des Rings ab Oberkante des Eintrags):
    Linie, Ring und Bahn sitzen damit exakt auf derselben Achse. */
-.fahrplan { --sx: 15px; --sy: 1.3rem; --gleis: 10px; list-style: none; margin: 2rem 0 0; padding: 0; max-width: 40rem; position: relative; }
+.fahrplan { --sx: 15px; --sy: 1.3rem; --gleis: 10px; list-style: none; margin: 0; padding: 0; max-width: 40rem; position: relative; }
 .fahrplan li { position: relative; padding-left: 2.6rem; margin: 0; }
 .fahrplan li::before { content: ""; position: absolute; left: calc(var(--sx) - var(--gleis) / 2); top: 0; bottom: 0; width: var(--gleis); background: var(--c-linie); }
-.fahrplan li:first-child::before { top: var(--sy); }
-.fahrplan li:last-of-type::before { bottom: calc(100% - var(--sy)); }
+.fahrplan li:is(:first-child, [data-anfang])::before { top: var(--sy); }
+/* Das Gleis beginnt am ersten und endet am letzten sichtbaren Halt (data-anfang und data-ende setzt das Skript, ohne Skript gilt die Liste). */
+.fahrplan li:is(:last-of-type, [data-ende])::before { bottom: calc(100% - var(--sy)); }
 .fahrplan li::after { content: ""; position: absolute; left: calc(var(--sx) - 9px); top: calc(var(--sy) - 9px); width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; background: var(--c-paper); border: 4px solid var(--c-ink); }
 .fahrplan .halt { display: block; padding: 0.55rem 0 1.1rem; color: inherit; text-decoration: none; }
 .fahrplan .halt-titel { display: block; font-family: var(--font-kopf); font-weight: 700; font-size: 1.55rem; line-height: 1.1; color: var(--c-ink); }
@@ -19,21 +20,30 @@
 .fahrplan .zug .k.hop { animation: fahrplan-hop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.4); }
 @keyframes fahrplan-hop { 0% { transform: scale(1); } 40% { transform: scale(1.45) rotate(-8deg); } 100% { transform: scale(1); } }
 
+/* Überschrift (li.kat): Sackgassen-Bahnhof. Ein Gleis löst sich im Bogen aus der Linie, läuft kurz waagerecht und endet am Prellbock.
+   --ab = Höhe des Bogens, --lang = Länge des Abzweigs ab linker Kante der Linie. Kein Ring, die Bahn hält am Prellbock. */
+.fahrplan li.kat { --ab: 30px; --lang: 58px; --oben: 6px; --gy: calc(var(--oben) + var(--ab) - var(--gleis) / 2); padding-left: calc(var(--sx) - var(--gleis) / 2 + var(--lang) + 8px + 14px); padding-bottom: 0.9rem; }
+/* Startbahnhof: Über dem ersten Abzweig gibt es kein Gleis. Die Linie beginnt am unteren Bogen der Gabel. */
+.fahrplan li.kat:is(:first-child, [data-anfang])::before { top: calc(var(--gy) + 17px); }
+.fahrplan li.kat:is(:first-child, [data-anfang])::after { left: calc(var(--sx) + 17px); width: calc(var(--lang) - 22px); border-left: 0; border-radius: 0; }
+.fahrplan li.kat::after { left: calc(var(--sx) - var(--gleis) / 2); top: var(--oben); width: var(--lang); height: var(--ab); margin: 0; border: 0; border-left: var(--gleis) solid var(--c-linie); border-bottom: var(--gleis) solid var(--c-linie); border-radius: 0 0 0 22px; background: transparent; }
+/* Mitte des waagerechten Gleises: --oben + --ab - halbe Gleisbreite. Darauf sitzen Prellbock und Überschrift. */
+.fahrplan .kat-titel { position: relative; margin: 0; padding: calc(var(--oben) + var(--ab) - var(--gleis) / 2 - 1rem) 0 0; font-family: var(--font-kopf); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--c-ink); }
+.fahrplan .kat-titel::before { content: ""; position: absolute; left: -22px; top: calc(var(--oben) + var(--ab) - var(--gleis) / 2 - 14px); width: 8px; height: 28px; border-radius: 3px; background: var(--c-ink); }
+/* Gabel: zweiter Bogen vom Abzweig nach unten zurück auf die Linie */
+.fahrplan .kat-titel::after { content: ""; position: absolute; left: calc(-1 * (var(--lang) + 22px)); top: calc(var(--gy) - var(--gleis) / 2); width: 28px; height: var(--ab); box-sizing: border-box; border-left: var(--gleis) solid var(--c-linie); border-top: var(--gleis) solid var(--c-linie); border-radius: 22px 0 0 0; }
+.fahrplan li:has(+ li.kat) .halt { padding-bottom: 1.6rem; }
+/* Ist die Überschrift selbst der letzte Halt, endet das Gleis am Prellbock. Steht sie ganz allein, ist sie eine normale Überschrift. */
+.fahrplan li.kat:is(:last-of-type, [data-ende])::before { bottom: calc(100% - var(--oben)); }
+.fahrplan li.kat:is(:last-of-type, [data-ende]) .kat-titel::after { content: none; }
+.fahrplan li.kat[data-anfang][data-ende] { padding-left: 0; }
+.fahrplan li.kat[data-anfang][data-ende]::before,
+.fahrplan li.kat[data-anfang][data-ende]::after,
+.fahrplan li.kat[data-anfang][data-ende] .kat-titel::before { content: none; }
+.fahrplan li.kat[data-anfang][data-ende] ~ .zug { display: none; }
+@media (max-width: 44rem) { .fahrplan li.kat { --lang: 46px; } }
+
 /* Berufe als Haltestellen (BerufStrecke.tsx) */
 .beruf-strecke { --sy: 1.2rem; max-width: 44rem; margin-top: 1.2rem; }
 .beruf-strecke .halt { padding: 0.5rem 0 0.95rem; }
 .beruf-strecke .halt-titel { font-size: 1.3rem; overflow-wrap: anywhere; hyphens: auto; }
-.beruf-strecke li:has(+ li.kat) .halt { padding-bottom: 1.6rem; }
-
-/* Kategorie: Sackgassen-Bahnhof. Ein Gleis löst sich im Bogen aus der Linie, läuft kurz waagerecht und endet am Prellbock.
-   --ab = Höhe des Bogens, --lang = Länge des Abzweigs ab linker Kante der Linie. Kein Ring: Hier hält keine Bahn. */
-.beruf-strecke li.kat { --ab: 30px; --lang: 58px; --oben: 6px; --gy: calc(var(--oben) + var(--ab) - var(--gleis) / 2); padding-left: calc(var(--sx) - var(--gleis) / 2 + var(--lang) + 8px + 14px); padding-bottom: 0.9rem; }
-/* Startbahnhof: Über dem ersten Abzweig gibt es kein Gleis. Die Linie beginnt am unteren Bogen der Gabel. */
-.beruf-strecke li.kat:first-child::before { top: calc(var(--gy) + 17px); }
-.beruf-strecke li.kat:first-child::after { left: calc(var(--sx) + 17px); width: calc(var(--lang) - 22px); border-left: 0; border-radius: 0; }
-.beruf-strecke li.kat::after { left: calc(var(--sx) - var(--gleis) / 2); top: var(--oben); width: var(--lang); height: var(--ab); margin: 0; border: 0; border-left: var(--gleis) solid var(--c-linie); border-bottom: var(--gleis) solid var(--c-linie); border-radius: 0 0 0 22px; background: transparent; }
-/* Mitte des waagerechten Gleises: --oben + --ab - halbe Gleisbreite. Darauf sitzen Prellbock und Überschrift. */
-.beruf-strecke .kat-titel { position: relative; margin: 0; padding: calc(var(--oben) + var(--ab) - var(--gleis) / 2 - 0.85rem) 0 0; font-family: var(--font-kopf); font-weight: 800; font-size: 1.7rem; line-height: 1; color: var(--c-ink); }
-.beruf-strecke .kat-titel::before { content: ""; position: absolute; left: -22px; top: calc(var(--oben) + var(--ab) - var(--gleis) / 2 - 14px); width: 8px; height: 28px; border-radius: 3px; background: var(--c-ink); }
-/* Gabel: zweiter Bogen vom Abzweig nach unten zurück auf die Linie */
-.beruf-strecke .kat-titel::after { content: ""; position: absolute; left: calc(-1 * (var(--lang) + 22px)); top: calc(var(--gy) - var(--gleis) / 2); width: 28px; height: var(--ab); box-sizing: border-box; border-left: var(--gleis) solid var(--c-linie); border-top: var(--gleis) solid var(--c-linie); border-radius: 22px 0 0 0; }

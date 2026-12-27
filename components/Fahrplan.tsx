@@ -5,8 +5,8 @@ import { useStrecke } from "./useStrecke";
 import "./Fahrplan.css";
 
 /**
- * "So läuft es ab": vier Haltestellen. Ohne JavaScript bleibt es eine normale Liste.
- * Mit JavaScript fährt eine kleine Bahn von oben ein, hält an jeder Haltestelle und verschwindet unten
+ * "So läuft es ab": die Überschrift als Sackgassen-Bahnhof, darunter vier Haltestellen. Ohne JavaScript bleibt es eine normale Liste.
+ * Mit JavaScript pendelt eine kleine Bahn und hält überall
  * (nicht bei "Bewegung reduzieren"). Maße kommen aus Fahrplan.css: --sx = Mitte der Linie, --sy = Höhe des Rings.
  */
 export default function Fahrplan() {
@@ -16,6 +16,9 @@ export default function Fahrplan() {
 
   return (
     <ul ref={ref} data-strecke className="fahrplan">
+      <li className="kat">
+        <h2 id="ablauf" className="kat-titel">So läuft es ab</h2>
+      </li>
       <li>
         <a className="halt" href="#berufe">
           <span className="halt-titel">1. Beruf wählen</span>
