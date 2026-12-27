@@ -33,6 +33,14 @@
 /* Gabel: zweiter Bogen vom Abzweig nach unten zurück auf die Linie */
 .fahrplan .kat-titel::after { content: ""; position: absolute; left: calc(-1 * (var(--lang) + 22px)); top: calc(var(--gy) - var(--gleis) / 2); width: 28px; height: var(--ab); box-sizing: border-box; border-left: var(--gleis) solid var(--c-linie); border-top: var(--gleis) solid var(--c-linie); border-radius: 22px 0 0 0; }
 .fahrplan li:has(+ li.kat) .halt { padding-bottom: 1.6rem; }
+/* Ist die Überschrift selbst der letzte Halt, endet das Gleis am Prellbock. Steht sie ganz allein, ist sie eine normale Überschrift. */
+.fahrplan li.kat:is(:last-of-type, [data-ende])::before { bottom: calc(100% - var(--oben)); }
+.fahrplan li.kat:is(:last-of-type, [data-ende]) .kat-titel::after { content: none; }
+.fahrplan li.kat[data-anfang][data-ende] { padding-left: 0; }
+.fahrplan li.kat[data-anfang][data-ende]::before,
+.fahrplan li.kat[data-anfang][data-ende]::after,
+.fahrplan li.kat[data-anfang][data-ende] .kat-titel::before { content: none; }
+.fahrplan li.kat[data-anfang][data-ende] ~ .zug { display: none; }
 @media (max-width: 44rem) { .fahrplan li.kat { --lang: 46px; } }
 
 /* Berufe als Haltestellen (BerufStrecke.tsx) */
