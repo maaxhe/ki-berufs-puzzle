@@ -4,7 +4,8 @@ import BerufListe from "@/components/BerufListe";
 import Disclaimer from "@/components/Disclaimer";
 import Legend from "@/components/Legend";
 import HeroZeichnung from "@/components/HeroZeichnung";
-import Stufe, { StufenWahl } from "@/components/Stufe";
+import Auswahl from "@/components/Auswahl";
+import Stufe from "@/components/Stufe";
 import Fahrplan from "@/components/Fahrplan";
 import { berufe } from "@/data/berufe";
 import { studiengaenge } from "@/data/studiengaenge";
@@ -24,12 +25,15 @@ export default function Home() {
           sortieren und siehst, wie Arbeitsmarktforschung dieselben Aufgaben
           einschätzt.
         </p>
-        <StufenWahl />
       </div>
         <HeroZeichnung />
       </section>
 
-      <Stufe />
+      <Auswahl />
+
+      <div id="probieren" className="scroll-mt-6">
+        <Stufe />
+      </div>
 
       <section className="mt-16 max-w-[46rem]" aria-labelledby="sortieren">
         <h2 id="sortieren" className="font-kopf text-[2rem] font-bold leading-none text-ink">

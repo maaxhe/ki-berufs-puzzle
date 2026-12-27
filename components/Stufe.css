@@ -1,10 +1,20 @@
-.stufen { display: inline-flex; margin-top: 1.6rem; border: 2px solid var(--c-ink); border-radius: 7px; overflow: hidden; background: var(--c-karte); }
+.stufen { display: inline-flex; border: 2px solid var(--c-ink); border-radius: 7px; overflow: hidden; background: var(--c-karte); }
 .stufen button { min-height: 3rem; padding: 0.4rem 1.3rem; font: 600 1.1rem/1.1 var(--font-sans); color: var(--c-ink); cursor: pointer; transition: background 0.15s ease-out, color 0.15s ease-out; }
 .stufen button + button { border-left: 2px solid var(--c-ink); }
 .stufen button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper); }
 .stufen button:focus-visible { outline: 3px solid var(--c-linie); outline-offset: -6px; }
 @media (max-width: 30rem) { .stufen { display: flex; } .stufen button { flex: 1 1 auto; padding-inline: 0.5rem; } }
 
+.auswahl { margin-top: 2.6rem; }
+.klassenwahl p { margin-bottom: 0.5rem; font-weight: 700; font-size: 1.15rem; color: var(--c-ink); }
+html[data-fest] .klassenwahl { display: none; }
+.auswahl section { margin-top: 2.4rem; }
+.auswahl h2 { font: 800 2.1rem/1.05 var(--font-kopf); color: var(--c-ink); }
+.auswahl-liste { max-width: 46rem; margin-top: 0.6rem; }
+.auswahl-liste a { display: block; min-height: 44px; padding: 0.75rem 0; color: var(--c-ink); }
+.auswahl-liste strong { display: block; font: 800 1.5rem/1.1 var(--font-kopf); }
+.auswahl-liste span { display: block; margin-top: 0.15rem; color: var(--c-ink-2); }
+@media (hover: hover) { .auswahl-liste a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; } }
 .stufen-feld { margin-top: 3rem; }
 .stufen-titel { font-size: 2.2rem; color: var(--c-ink); }
 .stufen-feld h3 { margin: 0; font-family: var(--font-kopf); font-weight: 800; font-size: 1.5rem; line-height: 1.1; color: var(--c-ink); }
