@@ -54,9 +54,6 @@ export default function Home() {
       </div>
 
       <section className="mt-14 max-w-[46rem]" aria-labelledby="ablauf">
-        <h2 id="ablauf" className="font-kopf text-[2rem] font-bold leading-none text-ink">
-          So läuft es ab
-        </h2>
         <Fahrplan />
       </section>
 
