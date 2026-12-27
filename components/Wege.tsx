@@ -1,14 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useKlasse } from "@/lib/useKlasse";
 import { raumApi } from "@/lib/raumApi";
 
-/**
- * Einstieg wie bei Dilemma: zwei gleich große Wege (mit einer Gruppe / allein) und das Codefeld.
- * Wer schon per QR-Code oder Code in einer Klasse ist, sieht den Block nicht.
- */
+/** Codefeld wie bei Dilemma. Wer schon per QR-Code oder Code in einer Klasse ist, sieht es nicht. */
 export default function Wege() {
   const klasse = useKlasse();
   const [code, setCode] = useState("");
@@ -39,16 +35,6 @@ export default function Wege() {
 
   return (
     <div className="max-w-[34rem]">
-      <div className="wege">
-        <Link className="weg" href="/klasse" data-lehrkraft="">
-          <strong>Mit einer Gruppe</strong>
-          <span>Raum öffnen, alle sortieren per Handy. Ihr seht, wo ihr euch einig seid und wo nicht.</span>
-        </Link>
-        <a className="weg hell" href="#berufe">
-          <strong>Allein</strong>
-          <span>Selbst einen Beruf wählen, sortieren und mit der Forschung vergleichen.</span>
-        </a>
-      </div>
       <form className="beitritt" onSubmit={beitreten} autoComplete="off">
         <label htmlFor="raumcode">Du hast einen Code bekommen?</label>
         <div className="zeile">
