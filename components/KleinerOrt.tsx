@@ -3,13 +3,14 @@
 import { useRef, useState } from "react";
 import { orte } from "@/data/orte";
 import OrtBild, { type Wer } from "./OrtBild";
+import { tx } from "@/lib/sprache";
 
 const WER: { id: Wer; label: string }[] = [
-  { id: "mensch", label: "Ein Mensch" },
-  { id: "zusammen", label: "Beide zusammen" },
-  { id: "maschine", label: "Eine Maschine" },
+  { id: "mensch", label: tx("Ein Mensch", "A person") },
+  { id: "zusammen", label: tx("Beide zusammen", "Both together") },
+  { id: "maschine", label: tx("Eine Maschine", "A machine") },
 ];
-const ZAHL = ["keine", "eine", "zwei", "drei", "vier", "fünf", "alle sechs"];
+const ZAHL = tx(["keine", "eine", "zwei", "drei", "vier", "fünf", "alle sechs"], ["none", "one", "two", "three", "four", "five", "all six"]);
 
 /** Klasse 5 und 6: ein gezeichneter Ort mit sechs Aufgaben. Nichts ist richtig oder falsch, und nichts wird gespeichert. */
 export default function KleinerOrt() {
@@ -32,9 +33,9 @@ export default function KleinerOrt() {
 
   return (
     <div>
-      <h2 className="stufen-titel">Wer macht was?</h2>
+      <h2 className="stufen-titel">{tx("Wer macht was?", "Who does what?")}</h2>
       <p className="prose-text mt-3 text-ink">{ort.einstieg}</p>
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Ort wählen">
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={tx("Ort wählen", "Choose a place")}>
         {orte.map((o) => (
           <button
             key={o.id}
@@ -73,7 +74,7 @@ export default function KleinerOrt() {
         <div className="ort-karte" ref={karte} tabIndex={-1}>
           <h3>{station.titel}</h3>
           <p>{station.frage}</p>
-          <div className="ort-wer" role="group" aria-label="Wer macht das?">
+          <div className="ort-wer" role="group" aria-label={tx("Wer macht das?", "Who does this?")}>
             {WER.map((w) => (
               <button
                 key={w.id}
@@ -91,7 +92,7 @@ export default function KleinerOrt() {
           </div>
           {wahl[station.id] && naechste >= 0 && (
             <button type="button" className="knopf" onClick={() => gehe(naechste)}>
-              Nächste Aufgabe
+              {tx("Nächste Aufgabe", "Next task")}
             </button>
           )}
         </div>
@@ -99,13 +100,12 @@ export default function KleinerOrt() {
 
       {fertig && (
         <div className="ort-ende" role="status">
-          <h3>{ort.id === "kueche" ? "So sieht eure Küche aus" : "So sieht euer Hof aus"}</h3>
+          <h3>{ort.id === "kueche" ? tx("So sieht eure Küche aus", "This is your kitchen") : tx("So sieht euer Hof aus", "This is your farm")}</h3>
           <p>
-            Bei euch machen Menschen {ZAHL[zahl("mensch")]} der sechs Aufgaben allein und Maschinen {ZAHL[zahl("maschine")]}. Zusammen machen
-            sie {ZAHL[zahl("zusammen")]}.
+            {tx("Bei euch machen Menschen", "In your version, people do")} {ZAHL[zahl("mensch")]} {tx("der sechs Aufgaben allein und Maschinen", "of the six tasks alone and machines")} {ZAHL[zahl("maschine")]}{tx(". Zusammen machen sie", ". Together they do")} {ZAHL[zahl("zusammen")]}.
           </p>
           <p>
-            <strong>Redet darüber:</strong> {ort.gespraech}
+            <strong>{tx("Redet darüber:", "Talk about it:")}</strong> {ort.gespraech}
           </p>
           <button
             type="button"
@@ -115,7 +115,7 @@ export default function KleinerOrt() {
               setAktiv(0);
             }}
           >
-            Noch einmal anders
+            {tx("Noch einmal anders", "Try it another way")}
           </button>
         </div>
       )}

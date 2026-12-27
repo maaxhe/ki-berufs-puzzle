@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { PuzzleEinheit, UserZuordnung } from "@/types";
 import { erzeugeCode } from "@/lib/klassencode";
 import { raumApi } from "@/lib/raumApi";
+import { tx } from "@/lib/sprache";
 
 /** Sendet das Ergebnis automatisch an die Klasse, wenn man per QR-Code beigetreten ist. */
 export default function KlassencodeBox({
@@ -46,7 +47,7 @@ export default function KlassencodeBox({
       .then(() => aktiv && setRaumStatus("ok"))
       .catch((e) => {
         if (!aktiv) return;
-        setRaumStatus(e instanceof Error ? e.message : "Senden fehlgeschlagen");
+        setRaumStatus(e instanceof Error ? e.message : tx("Senden fehlgeschlagen", "Sending failed"));
         setVerbunden(false);
       });
     return () => {
@@ -59,7 +60,7 @@ export default function KlassencodeBox({
 
   return (
     <p className="max-w-[46rem] text-sm text-miss" role="status">
-      {raumStatus} Dein Ergebnis ist nicht bei deiner Lehrkraft angekommen.
+      {raumStatus} {tx("Dein Ergebnis ist nicht bei deiner Lehrkraft angekommen.", "Your result didn't reach your teacher.")}
     </p>
   );
 }

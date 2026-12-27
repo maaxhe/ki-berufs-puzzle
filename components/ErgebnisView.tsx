@@ -31,10 +31,11 @@ import {
   type GrundWahl,
   type Statistik,
 } from "@/lib/statistik";
+import { tx } from "@/lib/sprache";
 
 const ZONE_TEXT: Record<"ki" | "mensch", string> = {
-  ki: "KI",
-  mensch: "Mensch",
+  ki: tx("KI", "AI"),
+  mensch: tx("Mensch", "Human"),
 };
 
 export default function ErgebnisView({
@@ -43,12 +44,12 @@ export default function ErgebnisView({
   alleBerufe,
   onRetry,
   alleHref = "/",
-  alleLabel = "Alle Berufe",
+  alleLabel = tx("Alle Berufe", "All jobs"),
   vergleichHref = "/vergleich",
-  vergleichLabel = "Berufe im Vergleich",
-  appTitel = "KI-Berufs-Puzzle",
+  vergleichLabel = tx("Berufe im Vergleich", "Comparing jobs"),
+  appTitel = tx("KI-Berufs-Puzzle", "AI Jobs Puzzle"),
   puzzleBasePath = "/puzzle",
-  naechstesLabel = "Nächster Beruf",
+  naechstesLabel = tx("Nächster Beruf", "Next job"),
   listeZugeklappt = false,
 }: {
   beruf: PuzzleEinheit;
@@ -156,25 +157,29 @@ export default function ErgebnisView({
       const grenz = istGrenzfall(task.kiEignung);
       const ok = deine === modell;
       const marker = grenz ? "•" : ok ? "✓" : "✗";
-      return `${marker} ${task.title}: du „${deine ? ZONE_TEXT[deine] : "—"}“, Modell „${ZONE_TEXT[modell]}“. ${konfidenzLabel(task.kiEignung)}`;
+      return tx(`${marker} ${task.title}: du „${deine ? ZONE_TEXT[deine] : "—"}“, Modell „${ZONE_TEXT[modell]}“. ${konfidenzLabel(task.kiEignung)}`, `${marker} ${task.title}: you “${deine ? ZONE_TEXT[deine] : "—"}”, model “${ZONE_TEXT[modell]}”. ${konfidenzLabel(task.kiEignung)}`);
     });
     return [
       `${appTitel}: ${beruf.title}`,
-      `${richtig} von ${eindeutig} eindeutigen Aufgaben stimmten mit dem Modell überein (${genauigkeit}%).` +
+      tx(`${richtig} von ${eindeutig} eindeutigen Aufgaben stimmten mit dem Modell überein (${genauigkeit}%).`, `${richtig} of ${eindeutig} clear tasks matched the model (${genauigkeit}%).`) +
         (grenzfaelle > 0
-          ? ` ${
+          ? ` ${tx(`${
               grenzfaelle === 1
                 ? "1 weitere Aufgabe war ein echter Grenzfall"
                 : `${grenzfaelle} weitere Aufgaben waren echte Grenzfälle`
-            }. Grenzfälle zählen nicht als richtig oder falsch.`
+            }. Grenzfälle zählen nicht als richtig oder falsch.`, `${
+              grenzfaelle === 1
+                ? "1 more task was a real borderline case"
+                : `${grenzfaelle} more tasks were real borderline cases`
+            }. Borderline cases don't count as right or wrong.`)}`
           : ""),
-      `Eigene Einschätzung: ${userMaschine} von ${total} Aufgaben bei der KI. Modell insgesamt: ${STUFE_TEXT[stufe]}.`,
+      tx(`Eigene Einschätzung: ${userMaschine} von ${total} Aufgaben bei der KI. Modell insgesamt: ${STUFE_TEXT[stufe]}.`, `Your own rating: ${userMaschine} of ${total} tasks with AI. The model overall: ${STUFE_TEXT[stufe]}.`),
       "",
       ...zeilen,
       "",
       typeof window !== "undefined"
-        ? `${window.location.origin}/puzzle/${beruf.slug}`
-        : `/puzzle/${beruf.slug}`,
+        ? `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${puzzleBasePath}/${beruf.slug}`
+        : `${puzzleBasePath}/${beruf.slug}`,
     ].join("\n");
   };
 
@@ -186,9 +191,9 @@ export default function ErgebnisView({
   const handleExport = async () => {
     const url =
       typeof window !== "undefined"
-        ? `${window.location.origin}/puzzle/${beruf.slug}`
-        : `/puzzle/${beruf.slug}`;
-    const kurztext = `${richtig} von ${eindeutig} eindeutigen Aufgaben stimmten mit dem Modell überein. Modell insgesamt: ${STUFE_TEXT[stufe]}.`;
+        ? `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${puzzleBasePath}/${beruf.slug}`
+        : `${puzzleBasePath}/${beruf.slug}`;
+    const kurztext = tx(`${richtig} von ${eindeutig} eindeutigen Aufgaben stimmten mit dem Modell überein. Modell insgesamt: ${STUFE_TEXT[stufe]}.`, `${richtig} of ${eindeutig} clear tasks matched the model. The model overall: ${STUFE_TEXT[stufe]}.`);
     // Das Bild soll den Beruf/Studiengang selbst einordnen (wie stark KI-
     // betroffen, was menschlich bleibt) statt das persönliche Sortier-
     // ergebnis der/des Teilenden – also der erste Satz vom Ausblick statt
@@ -212,7 +217,7 @@ export default function ErgebnisView({
         stufeText: STUFE_TEXT[stufe],
         saetze: [
           ersterAusblickSatz,
-          `Menschlich bleibt wichtig: ${beruf.tippsMenschlich[0]}`,
+          tx(`Menschlich bleibt wichtig: ${beruf.tippsMenschlich[0]}`, `What stays important for people: ${beruf.tippsMenschlich[0]}`),
           beruf.tippsMenschlich[1],
         ],
         risiko,
@@ -234,7 +239,7 @@ export default function ErgebnisView({
     const titel = `${appTitel}: ${beruf.title}`;
 
     if (bild) {
-      const datei = new File([bild], `ki-berufs-puzzle-${beruf.slug}.png`, {
+      const datei = new File([bild], tx(`ki-berufs-puzzle-${beruf.slug}.png`, `ai-jobs-puzzle-${beruf.slug}.png`), {
         type: "image/png",
       });
       try {
@@ -254,7 +259,7 @@ export default function ErgebnisView({
         const objektUrl = URL.createObjectURL(bild);
         const a = document.createElement("a");
         a.href = objektUrl;
-        a.download = `ki-berufs-puzzle-${beruf.slug}.png`;
+        a.download = tx(`ki-berufs-puzzle-${beruf.slug}.png`, `ai-jobs-puzzle-${beruf.slug}.png`);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -287,28 +292,29 @@ export default function ErgebnisView({
     <div className="space-y-14">
       <header>
         <p className="font-prose text-sm text-ink-2">
-          Ergebnis: {beruf.title}
+          {tx("Ergebnis:", "Result:")} {beruf.title}
         </p>
         <p className="mt-3 font-display text-[clamp(1.8rem,4.5vw,2.7rem)] font-semibold leading-[1.1] tracking-[-0.015em] text-ink">
-          <span className="tnum">{richtig}</span> von{" "}
-          <span className="tnum">{eindeutig}</span> eindeutigen Aufgaben hast
-          du wie das Modell sortiert.
+          {tx("", "You sorted ")}
+          <span className="tnum">{richtig}</span> {tx("von", "of")}{" "}
+          <span className="tnum">{eindeutig}</span> {tx("eindeutigen Aufgaben hast du wie das Modell sortiert.", "clear tasks the way the model did.")}
         </p>
         <p className="prose-text mt-3 text-ink">
           {abweichungen === 0
-            ? "Bei keiner eindeutigen Aufgabe lagst du anders."
-            : `Bei ${abweichungen} ${
+            ? tx("Bei keiner eindeutigen Aufgabe lagst du anders.", "You didn't differ on any clear task.")
+            : tx(`Bei ${abweichungen} ${
                 abweichungen === 1 ? "eindeutigen Aufgabe" : "eindeutigen Aufgaben"
-              } lagst du anders.`}{" "}
-          Übereinstimmung: <span className="tnum">{genauigkeit}%</span>.
+              } lagst du anders.`, `You differed on ${abweichungen} ${
+                abweichungen === 1 ? "clear task" : "clear tasks"
+              }.`)}{" "}
+          {tx("Übereinstimmung:", "Agreement:")} <span className="tnum">{genauigkeit}%</span>.
           {grenzfaelle > 0 && (
             <>
               {" "}
               {grenzfaelle === 1
-                ? "1 weitere Aufgabe war ein echter Grenzfall"
-                : `${grenzfaelle} weitere Aufgaben waren echte Grenzfälle`}
-              . Grenzfälle zählen wir gar nicht erst als richtig oder falsch,
-              denn da ist beides gut vertretbar.
+                ? tx("1 weitere Aufgabe war ein echter Grenzfall", "1 more task was a real borderline case")
+                : tx(`${grenzfaelle} weitere Aufgaben waren echte Grenzfälle`, `${grenzfaelle} more tasks were real borderline cases`)}
+              {tx(". Grenzfälle zählen wir gar nicht erst als richtig oder falsch, denn da ist beides gut vertretbar.", ". We don't count borderline cases as right or wrong at all, because both answers make sense there.")}
             </>
           )}
         </p>
@@ -323,31 +329,27 @@ export default function ErgebnisView({
           size="lg"
         />
         <p className="prose-text mt-3 text-ink">
-          Du hast <span className="tnum">{userMaschine}</span> von{" "}
-          <span className="tnum">{total}</span> Aufgaben der KI zugeordnet.
-          Über alle Aufgaben gemittelt schätzt das Modell{" "}
-          <span className="font-semibold">{beruf.title}</span> als{" "}
-          <span className="font-semibold">{STUFE_TEXT[stufe]}</span>{" "}
-          ein, im Vergleich zu den anderen Berufen.
+          {tx("Du hast", "You gave")} <span className="tnum">{userMaschine}</span> {tx("von", "of")}{" "}
+          <span className="tnum">{total}</span> {tx("Aufgaben der KI zugeordnet. Über alle Aufgaben gemittelt schätzt das Modell", "tasks to AI. Averaged over all tasks, the model rates")}{" "}
+          <span className="font-semibold">{beruf.title}</span> {tx("als", "as")}{" "}
+          <span className="font-semibold">{tx("", "“")}{STUFE_TEXT[stufe]}{tx("", "”")}</span>{" "}
+          {tx("ein, im Vergleich zu den anderen Berufen.", "compared with the other jobs.")}
         </p>
         <p className="mt-4 border-l-2 border-akzent pl-4 font-prose text-[0.95rem] leading-relaxed text-ink-2">
-          „KI kann das“ heißt nicht „KI macht das“. Ob eine Aufgabe wirklich
-          automatisiert wird, hängt an Kosten, Recht und Verantwortung. Und daran,
-          ob Menschen das überhaupt wollen. Meist verschwindet nicht der Beruf,
-          sondern der Aufgabenmix verschiebt sich.
+          {tx("„KI kann das“ heißt nicht „KI macht das“. Ob eine Aufgabe wirklich automatisiert wird, hängt an Kosten, Recht und Verantwortung. Und daran, ob Menschen das überhaupt wollen. Meist verschwindet nicht der Beruf, sondern der Aufgabenmix verschiebt sich.", "“AI can do it” doesn't mean “AI does it”. Whether a task is really automated depends on costs, law and responsibility. And on whether people want that at all. Usually the job doesn't disappear, the mix of tasks shifts.")}
         </p>
       </section>
 
       {groessteAbweichung && (
         <section className="max-w-[46rem] rounded-[5px] border-2 border-miss/40 bg-miss-wash p-4">
           <p className="text-sm font-semibold text-miss">
-            Deine größte Abweichung
+            {tx("Deine größte Abweichung", "Where you differed most")}
           </p>
           <p className="mt-1 font-display text-lg font-semibold text-ink">
             {groessteAbweichung.title}
           </p>
           <p className="mt-1 text-sm text-ink">
-            Du: {ZONE_TEXT[userZuordnung[groessteAbweichung.id]]} · Modell:{" "}
+            {tx("Du:", "You:")} {ZONE_TEXT[userZuordnung[groessteAbweichung.id]]} {tx("· Modell:", "· Model:")}{" "}
             {ZONE_TEXT[modellZuordnung(groessteAbweichung)]}
           </p>
           <p className="mt-1.5 font-prose text-[0.95rem] leading-relaxed text-ink-2">
@@ -359,44 +361,41 @@ export default function ErgebnisView({
       <details open={!listeZugeklappt} className="group">
         <summary className="flex cursor-pointer list-none items-baseline justify-between border-b-2 border-ink pb-2">
           <h2 className="font-display text-[1.4rem] font-semibold text-ink">
-            Aufgabe für Aufgabe
+            {tx("Aufgabe für Aufgabe", "Task by task")}
           </h2>
           <span className="text-sm text-ink-2 group-open:hidden">
-            Alle {total} anzeigen{!statFehler && " · mit „Wie andere sortiert haben“"}
+            {tx(`Alle ${total} anzeigen`, `Show all ${total}`)}{!statFehler && tx(" · mit „Wie andere sortiert haben“", " · with “How others sorted”")}
           </span>
         </summary>
 
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
           <span className="inline-flex items-center gap-1.5 font-semibold text-ok">
             <span aria-hidden="true">✓</span>
-            <span className="tnum">{richtig}</span> übereinstimmend
+            <span className="tnum">{richtig}</span> {tx("übereinstimmend", "same as you")}
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-miss">
             <span aria-hidden="true">✗</span>
-            <span className="tnum">{abweichungen}</span> anders eingeschätzt
+            <span className="tnum">{abweichungen}</span> {tx("anders eingeschätzt", "rated differently")}
           </span>
           {grenzfaelle > 0 && (
             <span className="inline-flex items-center gap-1.5 font-semibold text-ink-2">
               <span aria-hidden="true">•</span>
-              <span className="tnum">{grenzfaelle}</span> Grenzfall
-              {grenzfaelle === 1 ? "" : "e"} (zählt nicht)
+              <span className="tnum">{grenzfaelle}</span> {grenzfaelle === 1 ? tx("Grenzfall", "borderline case") : tx("Grenzfälle", "borderline cases")} {tx("(zählt nicht)", "(doesn't count)")}
             </span>
           )}
         </div>
 
         {!statFehler && (
           <p className="mt-3 max-w-[46rem] text-sm leading-relaxed text-ink-2">
-            Die Spalte „Alle bisher“ zeigt, wie alle Menschen sortiert haben,
-            die dieses Puzzle schon gemacht haben
+            {tx("Die Spalte „Alle bisher“ zeigt, wie alle Menschen sortiert haben, die dieses Puzzle schon gemacht haben", "The column “Everyone so far” shows how everyone who has done this puzzle sorted")}
             {statistik && statistik.n > 0 && (
               <>
                 {" "}
-                (<span className="tnum">{statistik.n.toLocaleString("de-DE")}</span>{" "}
-                {statistik.n === 1 ? "Person" : "Personen"})
+                (<span className="tnum">{statistik.n.toLocaleString(tx("de-DE", "en-US"))}</span>{" "}
+                {statistik.n === 1 ? tx("Person", "person") : tx("Personen", "people")})
               </>
             )}
-            . Deine Zuordnung und deine Gründe zählen anonym mit: ohne Namen,
-            ohne Konto, ohne Freitext.
+            {tx(". Deine Zuordnung und deine Gründe zählen anonym mit: ohne Namen, ohne Konto, ohne Freitext.", ". Your sorting and your reasons count anonymously: no name, no account, no free text.")}
           </p>
         )}
 
@@ -433,9 +432,9 @@ export default function ErgebnisView({
                 ? Math.round((taskStat.ki / stimmen) * 100)
                 : 0;
             const STATUS_LABEL = {
-              ok: "stimmt überein",
+              ok: tx("stimmt überein", "matches"),
               miss: "anders",
-              grenzfall: "Grenzfall",
+              grenzfall: tx("Grenzfall", "Borderline case"),
             } as const;
             return (
               <li
@@ -447,12 +446,12 @@ export default function ErgebnisView({
                     {task.title}
                     <span className="ml-2 text-sm font-normal text-ink-2">
                       {CATEGORY_LABELS[task.category]}
-                      {task.kontext === "studium" && " · im Studium"}
-                      {task.kontext === "beruf" && " · im Beruf danach"}
+                      {task.kontext === "studium" && tx(" · im Studium", " · during your studies")}
+                      {task.kontext === "beruf" && tx(" · im Beruf danach", " · in the job afterward")}
                     </span>
                     {task.ueberraschend && (
                       <span className="ml-2 rounded-[5px] bg-paper px-1.5 py-0.5 text-sm font-semibold text-ink-2 ring-1 ring-rule">
-                        Überraschend
+                        {tx("Überraschend", "Surprising")}
                       </span>
                     )}
                   </span>
@@ -470,7 +469,7 @@ export default function ErgebnisView({
                   className={`mt-2.5 grid gap-3 text-sm ${statFehler ? "grid-cols-2" : "grid-cols-3"}`}
                 >
                   <span>
-                    <span className="block text-sm text-ink-2">Deine Wahl</span>
+                    <span className="block text-sm text-ink-2">{tx("Deine Wahl", "Your choice")}</span>
                     <span
                       className={
                         status === "miss"
@@ -482,24 +481,24 @@ export default function ErgebnisView({
                     </span>
                   </span>
                   <span>
-                    <span className="block text-sm text-ink-2">Modell</span>
+                    <span className="block text-sm text-ink-2">{tx("Modell", "Model")}</span>
                     <span className="text-ink">{ZONE_TEXT[modell]}</span>
                   </span>
                   {!statFehler && (
                     <span>
                       <span className="block text-sm text-ink-2">
-                        Alle bisher
+                        {tx("Alle bisher", "Everyone so far")}
                       </span>
                       {stimmen === null ? (
                         <span className="text-ink-2">…</span>
                       ) : stimmen < MIN_STIMMEN ? (
                         <span className="text-sm text-ink-2">
-                          noch zu wenige
+                          {tx("noch zu wenige", "too few so far")}
                         </span>
                       ) : (
                         <span className="text-ink">
                           <span className="tnum font-semibold">{kiPct}%</span>{" "}
-                          KI
+                          {tx("KI", "AI")}
                         </span>
                       )}
                     </span>
@@ -516,7 +515,7 @@ export default function ErgebnisView({
                 {deine && !statFehler && (
                   <div className="mt-3 border-t-2 border-ink/10 pt-2.5">
                     <p className="text-sm text-ink-2">
-                      Warum hast du „{ZONE_TEXT[deine]}“ gewählt?
+                      {tx("Warum hast du „", "Why did you choose “")}{ZONE_TEXT[deine]}{tx("“ gewählt?", "”?")}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {GRUENDE[deine].map((g) => {
@@ -556,14 +555,14 @@ export default function ErgebnisView({
 
       <section className="max-w-[46rem]">
         <h2 className="font-display text-[1.4rem] font-semibold text-ink">
-          Wie es weitergeht
+          {tx("Wie es weitergeht", "Where this is heading")}
         </h2>
         <p className="prose-text mt-2 text-ink">{beruf.zukunftsausblick}</p>
       </section>
 
       <section className="max-w-[46rem]">
         <h2 className="font-display text-[1.4rem] font-semibold text-ink">
-          Was menschlich wichtig bleibt
+          {tx("Was menschlich wichtig bleibt", "What stays important for people")}
         </h2>
         <ul className="prose-text mt-2 space-y-1.5 text-ink">
           {beruf.tippsMenschlich.map((tipp) => (
@@ -592,7 +591,7 @@ export default function ErgebnisView({
           onClick={onRetry}
           className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:text-akzent hover:decoration-akzent"
         >
-          Nochmal sortieren
+          {tx("Nochmal sortieren", "Sort again")}
         </button>
         <Link
           href={alleHref}
@@ -672,14 +671,14 @@ export default function ErgebnisView({
             />
           </svg>
           {exportStatus === "geteilt"
-            ? "Geteilt ✓"
+            ? tx("Geteilt ✓", "Shared ✓")
             : exportStatus === "heruntergeladen"
-              ? "Bild gespeichert ✓"
+              ? tx("Bild gespeichert ✓", "Image saved ✓")
               : exportStatus === "kopiert"
-                ? "In Zwischenablage kopiert ✓"
+                ? tx("In Zwischenablage kopiert ✓", "Copied to the clipboard ✓")
                 : exportStatus === "fehler"
-                  ? "Teilen fehlgeschlagen"
-                  : "Ergebnis teilen"}
+                  ? tx("Teilen fehlgeschlagen", "Sharing failed")
+                  : tx("Ergebnis teilen", "Share result")}
         </button>
       </div>
     </div>

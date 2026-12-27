@@ -1,12 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { tx } from "@/lib/sprache";
 
 export type Stufe = "unter" | "mittel" | "ober";
 export const STUFEN: { id: Stufe; label: string }[] = [
-  { id: "unter", label: "5 und 6" },
-  { id: "mittel", label: "7 bis 10" },
-  { id: "ober", label: "Oberstufe" },
+  { id: "unter", label: tx("5 und 6", "10 to 12") },
+  { id: "mittel", label: tx("7 bis 10", "12 to 16") },
+  { id: "ober", label: tx("Oberstufe", "16 and up") },
 ];
 
 /** Dieselbe Wahl wie auf coxilab.de. Sie bleibt nur in diesem Browser. */

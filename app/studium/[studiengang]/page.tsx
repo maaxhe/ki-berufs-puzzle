@@ -6,6 +6,7 @@ import { studiengaenge, getStudiengang } from "@/data/studiengaenge";
 import { praxisBeispiele } from "@/data/praxis";
 import VerwandteBox from "@/components/VerwandteBox";
 import { verwandtStudiengaenge } from "@/data/verwandt";
+import { tx } from "@/lib/sprache";
 
 export function generateStaticParams() {
   return studiengaenge.map((s) => ({ studiengang: s.slug }));
@@ -19,10 +20,10 @@ export async function generateMetadata({
   const { studiengang: slug } = await params;
   const studiengang = getStudiengang(slug);
   if (!studiengang)
-    return { title: "Studiengang nicht gefunden | KI-Studiengänge-Puzzle" };
+    return { title: tx("Studiengang nicht gefunden | KI-Studiengänge-Puzzle", "Degree not found | AI Degrees Puzzle") };
   return {
-    title: `${studiengang.title} | KI-Studiengänge-Puzzle`,
-    description: `${studiengang.shortDescription} Ordne die typischen Aufgaben von ${studiengang.title} zu: Was übernimmt KI, was bleibt menschlich?`,
+    title: tx(`${studiengang.title} | KI-Studiengänge-Puzzle`, `${studiengang.title} | AI Degrees Puzzle`),
+    description: tx(`${studiengang.shortDescription} Ordne die typischen Aufgaben von ${studiengang.title} zu: Was übernimmt KI, was bleibt menschlich?`, `${studiengang.shortDescription} Sort the typical tasks of ${studiengang.title}: what does AI take over, what stays human?`),
     alternates: { canonical: `/studium/${studiengang.slug}` },
   };
 }
@@ -44,12 +45,12 @@ export default async function StudiumPuzzlePage({
         beruf={studiengang}
         alleBerufe={studiengaenge}
         zurueckHref="/studium"
-        zurueckLabel="Alle Studiengänge"
+        zurueckLabel={tx("Alle Studiengänge", "All degrees")}
         vergleichHref="/studium-vergleich"
-        vergleichLabel="Studiengänge im Vergleich"
-        appTitel="KI-Studiengänge-Puzzle"
+        vergleichLabel={tx("Studiengänge im Vergleich", "Comparing degrees")}
+        appTitel={tx("KI-Studiengänge-Puzzle", "AI Degrees Puzzle")}
         puzzleBasePath="/studium"
-        naechstesLabel="Nächster Studiengang"
+        naechstesLabel={tx("Nächster Studiengang", "Next degree")}
         zusatz={
           praxisFaelle.length > 0 && (
             <>

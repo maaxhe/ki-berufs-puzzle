@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- das Wörterbuch darf nur in die englische Fassung */
 import { STANDARD_QUELLEN } from "@/types";
+import { uebersetzt } from "@/lib/sprache";
 import type { Studiengang } from "@/types";
 
 const { jobFuturomat, iabKurzbericht, freyOsborne, ilo, wef, eloundou, clioLegal } =
@@ -10,7 +12,7 @@ const { jobFuturomat, iabKurzbericht, freyOsborne, ilo, wef, eloundou, clioLegal
  * Berufen, nur auf die Frage "welches Studium ist für eine KI-Zukunft gut
  * gerüstet?" gemünzt.
  */
-export const studiengaenge: Studiengang[] = [
+const deutsch: Studiengang[] = [
   // ─── Technik & Informatik ───
   {
     slug: "informatik",
@@ -2263,6 +2265,12 @@ export const studiengaenge: Studiengang[] = [
     ],
   },
 ];
+
+// Die englischen Texte kommen nur in die englische Fassung (process.env.… steht hier ausgeschrieben, damit der Zusammenbau den Zweig weglassen kann).
+export const studiengaenge: Studiengang[] =
+  process.env.NEXT_PUBLIC_SPRACHE === "en"
+    ? uebersetzt(deutsch, require("./en/studiengaenge.json")).map((e) => ({ ...e, suchbegriffe: (require("./en/suchbegriffe.json") as Record<string, string[]>)[e.slug] }))
+    : deutsch;
 
 export function getStudiengang(slug: string): Studiengang | undefined {
   return studiengaenge.find((s) => s.slug === slug);

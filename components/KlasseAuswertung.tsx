@@ -11,6 +11,7 @@ import { diskussionsfragen } from "@/lib/diskussion";
 import type { PuzzleEinheit } from "@/types";
 import { SITE_URL } from "@/lib/site";
 import Streitfaelle from "./Streitfaelle";
+import { tx } from "@/lib/sprache";
 
 interface Zeile {
   id: string;
@@ -97,7 +98,7 @@ export default function KlasseAuswertung() {
           setRaumFehler(null);
         }
       } catch (e) {
-        if (aktiv) setRaumFehler(e instanceof Error ? e.message : "Raum nicht erreichbar");
+        if (aktiv) setRaumFehler(e instanceof Error ? e.message : tx("Raum nicht erreichbar", "Room can't be reached"));
       }
     };
     holen();
@@ -123,7 +124,7 @@ export default function KlasseAuswertung() {
       raumMerken(await raumApi.erstellen());
       setRaumFehler(null);
     } catch (e) {
-      setRaumFehler(e instanceof Error ? e.message : "Raum konnte nicht erstellt werden");
+      setRaumFehler(e instanceof Error ? e.message : tx("Raum konnte nicht erstellt werden", "The room couldn't be created"));
     }
   };
 
@@ -139,7 +140,7 @@ export default function KlasseAuswertung() {
       setUebernahme({ code: "", passwort: "" });
       setRaumFehler(null);
     } catch (err) {
-      setRaumFehler(err instanceof Error ? err.message : "Raum konnte nicht übernommen werden");
+      setRaumFehler(err instanceof Error ? err.message : tx("Raum konnte nicht übernommen werden", "The room couldn't be taken over"));
     } finally {
       setUebernimmt(false);
     }
@@ -160,7 +161,7 @@ export default function KlasseAuswertung() {
       setGesperrt(fokus);
       setRaumFehler(null);
     } catch (e) {
-      setRaumFehler(e instanceof Error ? e.message : "Sperren nicht möglich");
+      setRaumFehler(e instanceof Error ? e.message : tx("Sperren nicht möglich", "Locking isn't possible"));
     }
   };
 
@@ -236,28 +237,26 @@ export default function KlasseAuswertung() {
   return (
     <div className="space-y-8">
       <section className="max-w-[46rem] rounded-[5px] border-2 border-rule bg-paper-2 p-4">
-        <h2 className="font-display text-base font-semibold text-ink">Live-Raum</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{tx("Live-Raum", "Live room")}</h2>
         {raum ? (
           <div className="mt-1 flex flex-wrap items-start gap-5">
-            <div className="bg-white p-2" aria-label={`QR-Code für Raum ${raum.code}`}>
+            <div className="bg-white p-2" aria-label={tx(`QR-Code für Raum ${raum.code}`, `QR code for room ${raum.code}`)}>
               <QRCodeSVG value={`${SITE_URL}/?raum=${raum.code}`} size={144} />
             </div>
             <p className="min-w-[16rem] flex-1 font-prose text-[0.95rem] text-ink-2">
-              Raumcode für die Klasse:{" "}
+              {tx("Raumcode für die Klasse:", "Room code for the class:")}{" "}
               <b className="font-mono text-2xl tracking-widest text-ink">{raum.code}</b> ·{" "}
-              {raumCodes.length === 1 ? "1 Ergebnis ist" : `${raumCodes.length} Ergebnisse sind`} da.
-              Die Klasse scannt den QR-Code, die Ergebnisse kommen dann von selbst an.
-              Räume verfallen nach 24 Stunden, die anonyme Gesamtstatistik bleibt.
+              {raumCodes.length === 1 ? tx("1 Ergebnis ist", "1 result is") : tx(`${raumCodes.length} Ergebnisse sind`, `${raumCodes.length} results are`)} {tx("da. Die Klasse scannt den QR-Code, die Ergebnisse kommen dann von selbst an. Räume verfallen nach 24 Stunden, die anonyme Gesamtstatistik bleibt.", "here. The class scans the QR code, then the results come in by themselves. Rooms expire after 24 hours, the anonymous overall statistics stay.")}
               <span className="mt-3 flex flex-wrap gap-2">
                 {kannVollbild && (
                   <button
                     type="button"
                     onClick={() => window.dispatchEvent(new Event("klasse-vollbild"))}
                     aria-pressed={vollbild}
-                    title="Vollbild an oder aus (Taste F)"
+                    title={tx("Vollbild an oder aus (Taste F)", "Full screen on or off (F key)")}
                     className="min-h-11 rounded-[7px] border-2 border-ink px-3 py-2 text-sm font-semibold text-ink hover:bg-ink hover:text-paper"
                   >
-                    {vollbild ? "Vollbild beenden" : "Vollbild"}
+                    {vollbild ? tx("Vollbild beenden", "Exit full screen") : tx("Vollbild", "Full screen")}
                   </button>
                 )}
                 <button
@@ -265,7 +264,7 @@ export default function KlasseAuswertung() {
                   onClick={raumWechseln}
                   className="min-h-11 rounded-[7px] border-2 border-ink px-3 py-2 text-sm font-semibold text-ink hover:bg-ink hover:text-paper"
                 >
-                  Raum schließen und neu beginnen
+                  {tx("Raum schließen und neu beginnen", "Close the room and start again")}
                 </button>
               </span>
             </p>
@@ -273,24 +272,23 @@ export default function KlasseAuswertung() {
         ) : (
           <>
             <p className="mt-1 font-prose text-[0.95rem] text-ink-2">
-              Erstelle einen Raum: Die Klasse scannt den QR-Code, schickt ihre Ergebnisse automatisch und du siehst sie live.
-              Gespeichert werden die Zuordnung und eine Zufallsnummer, die nur für diesen Raum gilt. Keine Namen.
+              {tx("Erstelle einen Raum: Die Klasse scannt den QR-Code, schickt ihre Ergebnisse automatisch und du siehst sie live. Gespeichert werden die Zuordnung und eine Zufallsnummer, die nur für diesen Raum gilt. Keine Namen.", "Create a room: the class scans the QR code, sends its results automatically, and you see them live. What is stored is the sorting and a random number that only applies to this room. No names.")}
             </p>
             <button
               type="button"
               onClick={raumErstellen}
               className="mt-3 inline-flex min-h-12 items-center rounded-[7px] border-[3px] border-ink bg-ink px-5 py-2 text-base font-bold text-paper transition-colors hover:bg-paper hover:text-ink"
             >
-              Raum erstellen
+              {tx("Raum erstellen", "Create a room")}
             </button>
             <form onSubmit={raumUebernehmen} className="mt-5 border-t-2 border-rule pt-4">
-              <h3 className="font-display text-sm font-semibold text-ink">Raum gibt es schon?</h3>
+              <h3 className="font-display text-sm font-semibold text-ink">{tx("Raum gibt es schon?", "Already have a room?")}</h3>
               <p className="mt-1 font-prose text-[0.95rem] text-ink-2">
-                Mit deinem Lehrkraft-Passwort übernimmst du die Leitung eines Raums, der schon einen Code hat.
+                {tx("Mit deinem Lehrkraft-Passwort übernimmst du die Leitung eines Raums, der schon einen Code hat.", "With your teacher password you take over a room that already has a code.")}
               </p>
               <div className="mt-3 flex flex-wrap items-end gap-3">
                 <label className="text-sm text-ink">
-                  <span className="block">Raumcode</span>
+                  <span className="block">{tx("Raumcode", "Room code")}</span>
                   <input
                     value={uebernahme.code}
                     onChange={(e) => setUebernahme((u) => ({ ...u, code: e.target.value.toUpperCase().trim() }))}
@@ -304,7 +302,7 @@ export default function KlasseAuswertung() {
                   />
                 </label>
                 <label className="text-sm text-ink">
-                  <span className="block">Lehrkraft-Passwort</span>
+                  <span className="block">{tx("Lehrkraft-Passwort", "Teacher password")}</span>
                   <input
                     type="password"
                     value={uebernahme.passwort}
@@ -319,7 +317,7 @@ export default function KlasseAuswertung() {
                   disabled={uebernimmt}
                   className="inline-flex min-h-11 items-center rounded-[7px] border-2 border-ink px-3 py-2 text-base font-semibold text-ink transition-colors hover:bg-ink hover:text-paper disabled:opacity-50"
                 >
-                  {uebernimmt ? "Prüfe …" : "Raum übernehmen"}
+                  {uebernimmt ? tx("Prüfe …", "Checking …") : tx("Raum übernehmen", "Take over the room")}
                 </button>
               </div>
             </form>
@@ -330,16 +328,14 @@ export default function KlasseAuswertung() {
       <div>
         {gruppen.veraltet > 0 && (
           <p className="mt-2 text-sm text-miss" role="status">
-            {gruppen.veraltet} Ergebnis(se) passen nicht mehr zur aktuellen
-            Aufgabenliste (Beruf unbekannt oder Aufgaben geändert) und werden
-            nicht mitgezählt.
+            {gruppen.veraltet} {tx("Ergebnis(se) passen nicht mehr zur aktuellen Aufgabenliste (Beruf unbekannt oder Aufgaben geändert) und werden nicht mitgezählt.", "result(s) no longer match the current list of tasks (job unknown or tasks changed) and are not counted.")}
           </p>
         )}
       </div>
 
       {gruppen.liste.length === 0 ? (
         <p className="prose-text text-ink-2">
-          Noch keine Ergebnisse. Erstelle einen Raum und lass die Klasse den QR-Code scannen.
+          {tx("Noch keine Ergebnisse. Erstelle einen Raum und lass die Klasse den QR-Code scannen.", "No results yet. Create a room and have the class scan the QR code.")}
         </p>
       ) : (
         <>
@@ -351,7 +347,7 @@ export default function KlasseAuswertung() {
                   onClick={() => springe(-1)}
                   className="min-h-11 rounded-[7px] border-2 border-ink px-3 py-2 text-base font-semibold text-ink hover:bg-ink hover:text-paper"
                 >
-                  ← Voriger
+                  {tx("← Voriger", "← Previous")}
                 </button>
                 <span className="tnum text-sm text-ink-2">
                   {aktivIndex + 1} / {gruppen.liste.length}
@@ -361,7 +357,7 @@ export default function KlasseAuswertung() {
                   onClick={() => springe(1)}
                   className="min-h-11 rounded-[7px] border-2 border-ink px-3 py-2 text-base font-semibold text-ink hover:bg-ink hover:text-paper"
                 >
-                  Nächster →
+                  {tx("Nächster →", "Next →")}
                 </button>
               </>
             )}
@@ -375,7 +371,7 @@ export default function KlasseAuswertung() {
                     gesperrt === aktuellerFokus ? "bg-ink text-paper" : "text-ink hover:bg-ink hover:text-paper"
                   }`}
                 >
-                  {gesperrt === aktuellerFokus ? "Für alle gesperrt ✓" : "Für alle auf diesen Beruf sperren"}
+                  {gesperrt === aktuellerFokus ? tx("Für alle gesperrt ✓", "Locked for everyone ✓") : tx("Für alle auf diesen Beruf sperren", "Lock everyone to this job")}
                 </button>
                 {gesperrt && (
                   <button
@@ -383,7 +379,7 @@ export default function KlasseAuswertung() {
                     onClick={() => sperren(null)}
                     className="min-h-11 rounded-[5px] border-2 border-rule px-3 py-2 text-sm text-ink hover:border-ink"
                   >
-                    Sperre aufheben
+                    {tx("Sperre aufheben", "Unlock")}
                   </button>
                 )}
               </>
@@ -392,7 +388,7 @@ export default function KlasseAuswertung() {
           {gruppen.liste.length > 1 && (
             <div
               role="group"
-              aria-label="Beruf oder Studiengang wählen"
+              aria-label={tx("Beruf oder Studiengang wählen", "Choose a job or degree")}
               className="flex flex-wrap gap-2"
             >
               {gruppen.liste.map(([key, g]) => (
@@ -418,7 +414,7 @@ export default function KlasseAuswertung() {
               <h2 className="font-display text-[1.4rem] font-semibold text-ink">
                 {aktuelle.einheit.title}:{" "}
                 <span className="tnum">{aktuelle.codes.length}</span>{" "}
-                {aktuelle.codes.length === 1 ? "Person" : "Personen"}
+                {aktuelle.codes.length === 1 ? tx("Person", "person") : tx("Personen", "people")}
               </h2>
               {aktuelle.codes.length >= 2 && (
                 <div className="mt-4">
@@ -427,12 +423,10 @@ export default function KlasseAuswertung() {
                     onClick={() => setPraesentiert(true)}
                     className="min-h-12 rounded-[7px] border-[3px] border-ink bg-ink px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
                   >
-                    Streitfälle präsentieren →
+                    {tx("Streitfälle präsentieren →", "Present the points of dispute →")}
                   </button>
                   <p className="mt-1.5 text-sm text-ink-2">
-                    Vollbild für den Beamer: Die Klasse rät erst, dann wird
-                    die Verteilung und zuletzt die Einschätzung des Modells
-                    aufgedeckt.
+                    {tx("Vollbild für den Beamer: Die Klasse rät erst, dann wird die Verteilung und zuletzt die Einschätzung des Modells aufgedeckt.", "Full screen for the projector: the class guesses first, then the split is revealed and finally the model's rating.")}
                   </p>
                 </div>
               )}
@@ -447,7 +441,7 @@ export default function KlasseAuswertung() {
                       : "border-rule text-ink"
                   }`}
                 >
-                  Am meisten Uneinigkeit zuerst
+                  {tx("Am meisten Uneinigkeit zuerst", "Most disagreement first")}
                 </button>
                 <button
                   type="button"
@@ -459,7 +453,7 @@ export default function KlasseAuswertung() {
                       : "border-rule text-ink"
                   }`}
                 >
-                  Original-Reihenfolge
+                  {tx("Original-Reihenfolge", "Original order")}
                 </button>
               </div>
 
@@ -475,24 +469,24 @@ export default function KlasseAuswertung() {
                           {z.title}
                           {z.ueberraschend && (
                             <span className="ml-2 rounded-[5px] bg-paper-2 px-1.5 py-0.5 text-sm font-normal text-ink-2">
-                              Überraschend
+                              {tx("Überraschend", "Surprising")}
                             </span>
                           )}
                         </span>
                         <span className="text-sm text-ink-2">
-                          Modell:{" "}
+                          {tx("Modell:", "Model:")}{" "}
                           {z.grenzfall
-                            ? "Grenzfall"
+                            ? tx("Grenzfall", "Borderline case")
                             : z.modell === "ki"
-                              ? "KI"
-                              : "Mensch"}
-                          {weichtAb && " · Klasse liegt anders"}
+                              ? tx("KI", "AI")
+                              : tx("Mensch", "Human")}
+                          {weichtAb && tx(" · Klasse liegt anders", " · The class sees it differently")}
                         </span>
                       </div>
                       <div
                         className="mt-2 flex h-3.5 w-full overflow-hidden rounded-full bg-paper-2"
                         role="img"
-                        aria-label={`${z.menschAnzahl} Mensch, ${z.kiAnzahl} KI`}
+                        aria-label={tx(`${z.menschAnzahl} Mensch, ${z.kiAnzahl} KI`, `${z.menschAnzahl} human, ${z.kiAnzahl} AI`)}
                       >
                         <span
                           className="border-r-2 border-paper bg-mensch"
@@ -501,8 +495,8 @@ export default function KlasseAuswertung() {
                         <span className="bg-ki" style={{ width: `${kiPct}%` }} />
                       </div>
                       <p className="mt-1 text-sm text-ink-2">
-                        <span className="tnum">{z.menschAnzahl}</span> Mensch ·{" "}
-                        <span className="tnum">{z.kiAnzahl}</span> KI
+                        <span className="tnum">{z.menschAnzahl}</span> {tx("Mensch ·", "Human ·")}{" "}
+                        <span className="tnum">{z.kiAnzahl}</span> {tx("KI", "AI")}
                       </p>
                     </li>
                   );
@@ -511,7 +505,7 @@ export default function KlasseAuswertung() {
 
               <div className="mt-8 max-w-[46rem]">
                 <h3 className="font-display text-lg font-semibold text-ink">
-                  Fragen für die Diskussion
+                  {tx("Fragen für die Diskussion", "Questions for the discussion")}
                 </h3>
                 <ul className="prose-text mt-2 list-disc space-y-2 pl-5 text-ink">
                   {diskussionsfragen(aktuelle.einheit)

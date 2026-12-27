@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getBeruf } from "@/data/berufe";
 import { getStudiengang } from "@/data/studiengaenge";
 import type { Verwandte } from "@/data/verwandt";
+import { tx } from "@/lib/sprache";
 
 /** Kuratierte Verweise auf verwandte Berufe und Studiengänge – unter dem Puzzle. */
 export default function VerwandteBox({ verwandte }: { verwandte?: Verwandte }) {
@@ -30,10 +31,10 @@ export default function VerwandteBox({ verwandte }: { verwandte?: Verwandte }) {
 
   return (
     <section className="mx-auto mt-14 max-w-[46rem] border-t-2 border-rule px-5 pb-10 pt-8 sm:px-0">
-      <h2 className="font-display text-[1.2rem] font-semibold text-ink">Verwandt</h2>
+      <h2 className="font-display text-[1.2rem] font-semibold text-ink">{tx("Verwandt", "Related")}</h2>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
-        {gruppe("Berufe", "/puzzle", berufe as { slug: string; title: string }[])}
-        {gruppe("Studiengänge", "/studium", studien as { slug: string; title: string }[])}
+        {gruppe(tx("Berufe", "Jobs"), "/puzzle", berufe as { slug: string; title: string }[])}
+        {gruppe(tx("Studiengänge", "Degrees"), "/studium", studien as { slug: string; title: string }[])}
       </div>
     </section>
   );

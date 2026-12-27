@@ -5,6 +5,7 @@ import type {
   UserZuordnung,
   Zuordnung,
 } from "@/types";
+import { tx } from "@/lib/sprache";
 
 /** Schwelle, ab der das Modell eine Aufgabe der KI-Spalte zuordnet. */
 export const KI_SCHWELLE = 50;
@@ -95,12 +96,12 @@ export function risikoStufeInListe(
  * "62% KI" seriös von "58%" unterscheiden, ein Grenzfall dagegen schon.
  */
 export function konfidenzLabel(kiEignung: number): string {
-  if (kiEignung <= 20) return "Eindeutig beim Menschen";
-  if (kiEignung <= 40) return "Eher beim Menschen, aber diskutierbar";
+  if (kiEignung <= 20) return tx("Eindeutig beim Menschen", "Clearly human");
+  if (kiEignung <= 40) return tx("Eher beim Menschen, aber diskutierbar", "More human, but open to debate");
   if (istGrenzfall(kiEignung))
-    return "Echter Grenzfall: Hier ist beides gut vertretbar";
-  if (kiEignung <= 79) return "Eher bei der KI, aber diskutierbar";
-  return "Eindeutig bei der KI";
+    return tx("Echter Grenzfall: Hier ist beides gut vertretbar", "A real borderline case: both answers make sense here");
+  if (kiEignung <= 79) return tx("Eher bei der KI, aber diskutierbar", "More AI, but open to debate");
+  return tx("Eindeutig bei der KI", "Clearly AI");
 }
 
 /**

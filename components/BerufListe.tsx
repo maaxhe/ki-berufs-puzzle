@@ -7,6 +7,7 @@ import BerufCard from "./BerufCard";
 import BerufStrecke from "./BerufStrecke";
 import { suche } from "@/lib/suche";
 import { verwandtBerufe, verwandtStudiengaenge } from "@/data/verwandt";
+import { tx } from "@/lib/sprache";
 
 /** Die jeweils andere Liste (Berufe ↔ Studiengänge), die bei der Suche mitdurchsucht wird. */
 export interface Querverweis {
@@ -28,7 +29,7 @@ export default function BerufListe<K extends string>({
   kategorieLabels,
   kategorieReihenfolge,
   hrefBase = "/puzzle",
-  leerText = "Nichts gefunden. Versuch einen anderen Suchbegriff.",
+  leerText = tx("Nichts gefunden. Versuch einen anderen Suchbegriff.", "Nothing found. Try a different search term."),
   querverweis,
 }: {
   berufe: MitKategorie<K>[];
@@ -80,8 +81,8 @@ export default function BerufListe<K extends string>({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Suchen …"
-          aria-label="Suchen"
+          placeholder={tx("Suchen …", "Search …")}
+          aria-label={tx("Suchen", "Search")}
           className="w-full max-w-[26rem] rounded-[5px] border-2 border-rule bg-paper px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
 
@@ -89,7 +90,7 @@ export default function BerufListe<K extends string>({
         <div
           className="flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:px-0"
           role="group"
-          aria-label="Nach Kategorie filtern"
+          aria-label={tx("Nach Kategorie filtern", "Filter by category")}
         >
           <button
             type="button"
@@ -101,7 +102,7 @@ export default function BerufListe<K extends string>({
                 : "border-rule text-ink-2 hover:border-ink hover:text-ink"
             }`}
           >
-            Alle
+            {tx("Alle", "All")}
           </button>
           {kategorieReihenfolge
             .filter((k) => vorhandeneKategorien.has(k))
@@ -133,7 +134,7 @@ export default function BerufListe<K extends string>({
       {querTreffer.length > 0 && (
         <aside className="mt-10 rounded-[5px] border-2 border-rule bg-paper-2 px-4 py-3">
           <p className="font-display text-base font-bold text-ink">
-            Auch gefunden bei {querverweis!.label}
+            {tx("Auch gefunden bei", "Also found in")} {querverweis!.label}
           </p>
           <ul className="mt-2 space-y-1.5">
             {querTreffer.map((b) => (
@@ -155,7 +156,7 @@ export default function BerufListe<K extends string>({
           {ergebnis.treffer.length > 0 && (
             <section className="mt-12">
               <h2 className="border-b-2 border-ink pb-2 font-display text-[1.4rem] font-semibold text-ink">
-                Treffer
+                {tx("Treffer", "Matches")}
               </h2>
               {ergebnis.treffer.map((beruf) => (
                 <BerufCard key={beruf.slug} beruf={beruf} hrefBase={hrefBase} />
@@ -165,7 +166,7 @@ export default function BerufListe<K extends string>({
           {ergebnis.verwandt.length > 0 && (
             <section className="mt-12">
               <h2 className="border-b-2 border-rule pb-2 font-display text-[1.15rem] font-semibold text-ink-2">
-                Verwandt: kommt in der Beschreibung oder den Aufgaben vor
+                {tx("Verwandt: kommt in der Beschreibung oder den Aufgaben vor", "Related: appears in the description or the tasks")}
               </h2>
               {ergebnis.verwandt.map((beruf) => (
                 <BerufCard key={beruf.slug} beruf={beruf} hrefBase={hrefBase} />
@@ -176,15 +177,15 @@ export default function BerufListe<K extends string>({
             <div className="mt-14 font-prose text-[0.95rem] text-ink-2">
               <p>{leerText}</p>
               <p className="mt-2">
-                Tipp: Such nach dem Berufsfeld („Pflege“, „Bau“, „IT“) oder wähl oben eine Kategorie.
-                {querTreffer.length > 0 && " Bei der anderen Liste gibt es Treffer, siehe oben."}
+                {tx("Tipp: Such nach dem Berufsfeld („Pflege“, „Bau“, „IT“) oder wähl oben eine Kategorie.", "Tip: search for the field (“care”, “construction”, “IT”) or choose a category above.")}
+                {querTreffer.length > 0 && tx(" Bei der anderen Liste gibt es Treffer, siehe oben.", " The other list has matches, see above.")}
               </p>
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 className="mt-3 text-ink underline decoration-akzent decoration-2 underline-offset-4 hover:text-akzent"
               >
-                Suche zurücksetzen
+                {tx("Suche zurücksetzen", "Reset search")}
               </button>
             </div>
           )}

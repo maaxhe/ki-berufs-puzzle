@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { berufe } from "@/data/berufe";
 import { BERUF_INTERESSEN, INTERESSEN, type Interesse } from "@/data/interessen";
+import { tx } from "@/lib/sprache";
 
 /** Klasse 7 bis 10: antippen, was man gern macht, und drei passende Berufe mit je einer KI- und einer Menschenaufgabe sehen. */
 export default function Interessen() {
@@ -23,11 +24,11 @@ export default function Interessen() {
 
   return (
     <div>
-      <h2 className="stufen-titel">Was machst du gern?</h2>
+      <h2 className="stufen-titel">{tx("Was machst du gern?", "What do you like doing?")}</h2>
       <p className="prose-text mt-3 text-ink">
-        Tipp an, was zu dir passt. Du bekommst drei Berufe und siehst bei jedem, was dort schon eine KI kann und wofür sie dich brauchen.
+        {tx("Tipp an, was zu dir passt. Du bekommst drei Berufe und siehst bei jedem, was dort schon eine KI kann und wofür sie dich brauchen.", "Tap what suits you. You get three jobs and see for each one what an AI can already do there and what they need you for.")}
       </p>
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Was machst du gern?">
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={tx("Was machst du gern?", "What do you like doing?")}>
         {INTERESSEN.map((x) => (
           <button
             key={x.id}
@@ -56,16 +57,16 @@ export default function Interessen() {
                   </h3>
                   <dl>
                     <div className="bg-ki-wash">
-                      <dt className="text-ki">Nimmt dir eine KI am ehesten ab</dt>
+                      <dt className="text-ki">{tx("Nimmt dir eine KI am ehesten ab", "What an AI is most likely to take off your hands")}</dt>
                       <dd>{sortiert[0].title}</dd>
                     </div>
                     <div className="bg-mensch-wash">
-                      <dt className="text-mensch">Dafür brauchen sie dich</dt>
+                      <dt className="text-mensch">{tx("Dafür brauchen sie dich", "What they need you for")}</dt>
                       <dd>{sortiert[sortiert.length - 1].title}</dd>
                     </div>
                   </dl>
                   <span className="weiter" aria-hidden="true">
-                    Selbst sortieren
+                    {tx("Selbst sortieren", "Sort it yourself")}
                   </span>
                 </li>
               );
@@ -74,11 +75,11 @@ export default function Interessen() {
         )}
       </div>
       {wahl.length === 0 ? (
-        <p className="hinweis">Das ist kein Berufstest. Es hilft dir nur beim Stöbern, und niemand sieht, was du antippst.</p>
+        <p className="hinweis">{tx("Das ist kein Berufstest. Es hilft dir nur beim Stöbern, und niemand sieht, was du antippst.", "This isn't a career test. It only helps you browse, and nobody sees what you tap.")}</p>
       ) : (
         seiten > 1 && (
           <button type="button" className="knopf hell" onClick={() => setRunde((r) => r + 1)}>
-            Andere Berufe zeigen
+            {tx("Andere Berufe zeigen", "Show other jobs")}
           </button>
         )
       )}

@@ -5,11 +5,12 @@ import Interessen from "./Interessen";
 import KleinerOrt from "./KleinerOrt";
 import Rechenregel from "./Rechenregel";
 import "./Stufe.css";
+import { tx } from "@/lib/sprache";
 
 export function StufenWahl() {
   const stufe = useStufe();
   return (
-    <div className="stufen" role="group" aria-label="Für welche Klasse?">
+    <div className="stufen" role="group" aria-label={tx("Für welche Klasse?", "Which age group?")}>
       {STUFEN.map((s) => (
         <button key={s.id} type="button" aria-pressed={s.id === stufe} onClick={() => setStufe(s.id)}>
           {s.label}

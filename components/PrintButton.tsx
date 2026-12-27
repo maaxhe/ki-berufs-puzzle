@@ -1,6 +1,8 @@
 "use client";
 
-export default function PrintButton({ label = "Drucken" }: { label?: string }) {
+import { tx } from "@/lib/sprache";
+
+export default function PrintButton({ label = tx("Drucken", "Print") }: { label?: string }) {
   return (
     <button
       type="button"

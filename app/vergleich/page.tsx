@@ -4,11 +4,12 @@ import { berufe } from "@/data/berufe";
 import { kiRisikoGesamt, risikoStufeInListe } from "@/lib/scoring";
 import { STUFE_TEXT } from "@/types";
 import Disclaimer from "@/components/Disclaimer";
+import { tx } from "@/lib/sprache";
 
 export const metadata: Metadata = {
-  title: "Berufe im Vergleich | KI-Berufs-Puzzle",
+  title: tx("Berufe im Vergleich | KI-Berufs-Puzzle", "Comparing jobs | AI Jobs Puzzle"),
   description:
-    "Alle Berufe sortiert danach, wie stark das Modell ihre Aufgaben heute der KI zutraut.",
+    tx("Alle Berufe sortiert danach, wie stark das Modell ihre Aufgaben heute der KI zutraut.", "All jobs sorted by how much of their work the model trusts AI to do today."),
 };
 
 const STUFE_FARBE: Record<string, string> = {
@@ -31,16 +32,14 @@ export default function VergleichPage() {
         href="/"
         className="font-prose text-sm text-ink-2 underline decoration-ink/20 underline-offset-2 hover:text-akzent hover:decoration-akzent"
       >
-        Alle Berufe
+        {tx("Alle Berufe", "All jobs")}
       </Link>
 
       <h1 className="mt-4 font-display text-[clamp(1.9rem,4.5vw,2.8rem)] font-semibold leading-[1.05] tracking-[-0.015em] text-ink">
-        Berufe im Vergleich
+        {tx("Berufe im Vergleich", "Comparing jobs")}
       </h1>
       <p className="prose-text mt-3 max-w-[46rem] text-ink">
-        Über alle Aufgaben gemittelt: Wie stark tendiert das Modell je Beruf
-        Richtung KI oder Richtung Mensch? Ganz oben stehen die Berufe, die am
-        stärksten KI-nah eingeschätzt werden, ganz unten die menschlichsten.
+        {tx("Über alle Aufgaben gemittelt: Wie stark tendiert das Modell je Beruf Richtung KI oder Richtung Mensch? Ganz oben stehen die Berufe, die am stärksten KI-nah eingeschätzt werden, ganz unten die menschlichsten.", "Averaged over all tasks: does the model lean toward AI or toward people for each job? At the top are the jobs rated closest to AI, at the bottom the most human ones.")}
       </p>
 
       <div className="mt-8 max-w-[46rem]">

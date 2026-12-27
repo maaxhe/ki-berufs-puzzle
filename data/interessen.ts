@@ -1,13 +1,15 @@
+import { tx } from "@/lib/sprache";
+
 /** Was jemand gern macht, und welche Berufe dazu passen. Grobe Zuordnung zum Stöbern, kein Berufstest. */
 export const INTERESSEN = [
-  { id: "menschen", label: "Mit Menschen reden" },
-  { id: "helfen", label: "Anderen helfen" },
-  { id: "bauen", label: "Bauen und reparieren" },
-  { id: "draussen", label: "Draußen sein" },
-  { id: "computer", label: "Am Computer tüfteln" },
-  { id: "gestalten", label: "Gestalten und ausprobieren" },
-  { id: "planen", label: "Planen und rechnen" },
-  { id: "unterwegs", label: "Unterwegs sein" },
+  { id: "menschen", label: tx("Mit Menschen reden", "Talking with people") },
+  { id: "helfen", label: tx("Anderen helfen", "Helping others") },
+  { id: "bauen", label: tx("Bauen und reparieren", "Building and fixing things") },
+  { id: "draussen", label: tx("Draußen sein", "Being outdoors") },
+  { id: "computer", label: tx("Am Computer tüfteln", "Tinkering on the computer") },
+  { id: "gestalten", label: tx("Gestalten und ausprobieren", "Designing and trying things out") },
+  { id: "planen", label: tx("Planen und rechnen", "Planning and calculating") },
+  { id: "unterwegs", label: tx("Unterwegs sein", "Being on the move") },
 ] as const;
 
 export type Interesse = (typeof INTERESSEN)[number]["id"];

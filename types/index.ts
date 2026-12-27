@@ -1,3 +1,5 @@
+import { tx } from "@/lib/sprache";
+
 export type TaskCategory =
   | "routine"
   | "kreativ"
@@ -81,11 +83,11 @@ export interface Studiengang extends PuzzleEinheit {
 }
 
 export const STUDIENGANG_KATEGORIE_LABELS: Record<StudiengangKategorie, string> = {
-  "technik-informatik": "Technik & Informatik",
-  "naturwissenschaft-medizin": "Naturwissenschaft & Medizin",
-  "wirtschaft-recht": "Wirtschaft & Recht",
-  "geistes-sozialwissenschaft": "Geistes- & Sozialwissenschaft",
-  interdisziplinaer: "Interdisziplinär",
+  "technik-informatik": tx("Technik & Informatik", "Technology & computer science"),
+  "naturwissenschaft-medizin": tx("Naturwissenschaft & Medizin", "Science & medicine"),
+  "wirtschaft-recht": tx("Wirtschaft & Recht", "Business & law"),
+  "geistes-sozialwissenschaft": tx("Geistes- & Sozialwissenschaft", "Humanities & social sciences"),
+  interdisziplinaer: tx("Interdisziplinär", "Across disciplines"),
 };
 
 /** Anzeige-Reihenfolge der Kategorien auf der Studiengänge-Startseite. */
@@ -117,11 +119,11 @@ export type RisikoStufe =
  * Präzision vortäuschte, die die zugrunde liegenden Schätzwerte nicht haben.
  */
 export const STUFE_TEXT: Record<RisikoStufe, string> = {
-  "eindeutig-mensch": "Eindeutig menschlich geprägt",
-  "eher-mensch": "Eher menschlich geprägt",
-  gemischt: "Gemischtes Bild",
-  "eher-ki": "Eher KI-geprägt",
-  "eindeutig-ki": "Eindeutig KI-geprägt",
+  "eindeutig-mensch": tx("Eindeutig menschlich geprägt", "Clearly human"),
+  "eher-mensch": tx("Eher menschlich geprägt", "More human than AI"),
+  gemischt: tx("Gemischtes Bild", "A mixed picture"),
+  "eher-ki": tx("Eher KI-geprägt", "More AI than human"),
+  "eindeutig-ki": tx("Eindeutig KI-geprägt", "Clearly AI"),
 };
 
 /** Zuordnung der Nutzer:innen: Task-ID -> Spalte. */
@@ -129,21 +131,21 @@ export type UserZuordnung = Record<string, Zuordnung>;
 
 export const CATEGORY_LABELS: Record<TaskCategory, string> = {
   routine: "Routine",
-  kreativ: "Kreativ",
-  sozial: "Sozial",
-  analytisch: "Analytisch",
-  physisch: "Körperlich",
+  kreativ: tx("Kreativ", "Creative"),
+  sozial: tx("Sozial", "Social"),
+  analytisch: tx("Analytisch", "Analytical"),
+  physisch: tx("Körperlich", "Physical"),
 };
 
 export const KATEGORIE_LABELS: Record<BerufKategorie, string> = {
-  "gesundheit-soziales": "Gesundheit & Soziales",
-  "bildung-erziehung": "Bildung & Erziehung",
-  "technik-handwerk": "Technik & Handwerk",
-  "bau-ausbau": "Bau & Ausbau",
-  "logistik-sicherheit": "Logistik & Sicherheit",
-  "buero-verwaltung": "Büro & Verwaltung",
-  "it-medien": "IT & Medien",
-  "handel-dienstleistung": "Handel & Dienstleistung",
+  "gesundheit-soziales": tx("Gesundheit & Soziales", "Health & social care"),
+  "bildung-erziehung": tx("Bildung & Erziehung", "Education & childcare"),
+  "technik-handwerk": tx("Technik & Handwerk", "Technology & trades"),
+  "bau-ausbau": tx("Bau & Ausbau", "Construction"),
+  "logistik-sicherheit": tx("Logistik & Sicherheit", "Logistics & security"),
+  "buero-verwaltung": tx("Büro & Verwaltung", "Office & administration"),
+  "it-medien": tx("IT & Medien", "IT & media"),
+  "handel-dienstleistung": tx("Handel & Dienstleistung", "Retail & services"),
 };
 
 /** Anzeige-Reihenfolge der Kategorien auf der Startseite. */
@@ -171,42 +173,42 @@ export const STANDARD_QUELLEN: Record<
   Quelle
 > = {
   jobFuturomat: {
-    label: "IAB Job-Futuromat – Substituierbarkeitspotenzial je Beruf",
+    label: tx("IAB Job-Futuromat – Substituierbarkeitspotenzial je Beruf", "IAB Job-Futuromat: how far each job in Germany could be automated (in German)"),
     url: "https://job-futuromat.iab.de/",
   },
   iabKurzbericht: {
     label:
-      "IAB-Kurzbericht 5|2024 (Grienberger, Matthes & Paulus): Folgen des technologischen Wandels – Substituierbarkeitspotenziale 2022",
+      tx("IAB-Kurzbericht 5|2024 (Grienberger, Matthes & Paulus): Folgen des technologischen Wandels – Substituierbarkeitspotenziale 2022", "IAB brief report 5|2024 (Grienberger, Matthes & Paulus): effects of technological change, automation potential 2022 (in German)"),
     url: "https://job-futuromat.iab.de/content/text/kb2024-05.pdf",
   },
   freyOsborne: {
     label:
-      "Frey & Osborne (2013): The Future of Employment – Wahrscheinlichkeit der Computerisierung, Oxford Martin School",
+      tx("Frey & Osborne (2013): The Future of Employment – Wahrscheinlichkeit der Computerisierung, Oxford Martin School", "Frey & Osborne (2013): The Future of Employment, probability of computerization, Oxford Martin School"),
     url: "https://www.oxfordmartin.ox.ac.uk/publications/the-future-of-employment-how-susceptible-are-jobs-to-computerisation",
   },
   ilo: {
     label:
-      "ILO Working Paper 96 (Gmyrek et al. 2023): Generative AI and Jobs – Aufgaben-Exposition",
+      tx("ILO Working Paper 96 (Gmyrek et al. 2023): Generative AI and Jobs – Aufgaben-Exposition", "ILO Working Paper 96 (Gmyrek et al. 2023): Generative AI and Jobs, exposure of tasks"),
     url: "https://www.ilo.org/sites/default/files/2024-07/WP96_web.pdf",
   },
   wef: {
     label:
-      "World Economic Forum: Future of Jobs Report 2025 – Arbeitgeber-Erwartungen bis 2030",
+      tx("World Economic Forum: Future of Jobs Report 2025 – Arbeitgeber-Erwartungen bis 2030", "World Economic Forum: Future of Jobs Report 2025, what employers expect until 2030"),
     url: "https://www.weforum.org/publications/the-future-of-jobs-report-2025/",
   },
   iabBetriebe: {
     label:
-      "IAB (2025): Jeder vierte Betrieb in Deutschland nutzt generative KI – IAB-Betriebspanel",
+      tx("IAB (2025): Jeder vierte Betrieb in Deutschland nutzt generative KI – IAB-Betriebspanel", "IAB (2025): One in four companies in Germany uses generative AI, IAB Establishment Panel (in German)"),
     url: "https://iab.de/presseinfo/jeder-vierte-betrieb-in-deutschland-nutzt-generative-ki/",
   },
   eloundou: {
     label:
-      "Eloundou, Manning, Mishkin & Rock (2023/24): GPTs are GPTs – Aufgaben-Exposition akademischer Berufsgruppen, Science 384",
+      tx("Eloundou, Manning, Mishkin & Rock (2023/24): GPTs are GPTs – Aufgaben-Exposition akademischer Berufsgruppen, Science 384", "Eloundou, Manning, Mishkin & Rock (2023/24): GPTs are GPTs, exposure of tasks in academic occupations, Science 384"),
     url: "https://arxiv.org/abs/2303.10130",
   },
   clioLegal: {
     label:
-      "Clio Legal Trends Report 2024/2025: Anteil automatisierbarer Aufgaben bei Anwält:innen, Paralegals und Kanzleifachangestellten",
+      tx("Clio Legal Trends Report 2024/2025: Anteil automatisierbarer Aufgaben bei Anwält:innen, Paralegals und Kanzleifachangestellten", "Clio Legal Trends Report 2024/2025: share of tasks that can be automated for lawyers, paralegals and legal assistants"),
     url: "https://www.clio.com/resources/legal-trends/",
   },
 };

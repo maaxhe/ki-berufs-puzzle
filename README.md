@@ -46,12 +46,25 @@ Aufgaben mit `ueberraschend: true` führen die Faustregel „Verwaltung = KI,
 Beziehung = Mensch“ in die Irre und werden im Ergebnis markiert. Bei
 Studiengängen unterscheidet `kontext` zwischen Studium und Beruf danach.
 
+## Zwei Sprachen
+
+Alles gibt es auf Deutsch und auf Englisch, die englische Fassung unter `/en` (auf coxilab.de also `/jobs/en`).
+
+- Neue Texte immer gleich in beiden Sprachen: `tx("deutsch", "english")` aus `lib/sprache.ts`. `npm test` findet deutsche Texte ohne `tx()`.
+- Berufe, Studiengänge und Praxisfälle stehen deutsch in `data/*.ts`, die Übersetzungen als Wörterbuch (deutscher Satz: englischer Satz) in `data/en/`.
+  Wer einen deutschen Satz ändert, ändert dort den Schlüssel mit, sonst meldet der Test ihn als fehlend.
+- `npm run build` baut beide Fassungen: Englisch als fertige Seiten nach `public/en`, danach Deutsch. Beim Hochladen gehören `.next` und `public/en` zusammen,
+  danach neu starten, denn Next liest `public` nur beim Start.
+- Englisch allein ansehen: `NEXT_PUBLIC_SPRACHE=en npm run dev`.
+- Die Wahl liegt nur im Browser (`coxilab-sprache`), dieselbe wie auf coxilab.de. Links für eine Klasse (`?k=`, `?raum=`) richten sich allein nach ihrer Adresse,
+  gedruckte QR-Codes bleiben also deutsch. Umfragen bei Handzeichen und die Videos gibt es nur auf Deutsch, das steht dabei.
+
 ## Entwicklung
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # Produktions-Build
+npm run build    # Produktions-Build, beide Sprachen
 npm test         # prüft, dass der Raumdienst nur Summen speichert
 ```
 

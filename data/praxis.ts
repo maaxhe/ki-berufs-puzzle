@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- das Wörterbuch darf nur in die englische Fassung */
+import { uebersetzt } from "@/lib/sprache";
+
 export type PraxisKategorie =
   | "medizin"
   | "forschung"
@@ -7,7 +10,7 @@ export type PraxisKategorie =
   | "buero-it"
   | "bildung";
 
-export const praxisKategorien: { id: PraxisKategorie; titel: string; beschreibung: string }[] = [
+const kategorienDeutsch: { id: PraxisKategorie; titel: string; beschreibung: string }[] = [
   { id: "medizin", titel: "Medizin & Pflege", beschreibung: "Praxis, Klinik, Rettungsdienst und Diagnostik" },
   { id: "forschung", titel: "Forschung & Wissenschaft", beschreibung: "Wo KI neue Erkenntnisse und Medikamente möglich macht" },
   { id: "handel-service", titel: "Handel, Gastronomie & Service", beschreibung: "Supermarkt, Restaurant und Küche" },
@@ -40,7 +43,7 @@ export interface PraxisBeispiel {
   video?: { id: string; titel: string; quelle: string; hinweis?: string };
 }
 
-export const praxisBeispiele: PraxisBeispiel[] = [
+const beispieleDeutsch: PraxisBeispiel[] = [
   {
     id: "rewe-supermarkt-roboter-ahlen",
     kategorie: "handel-service",
@@ -474,3 +477,7 @@ export const praxisBeispiele: PraxisBeispiel[] = [
     video: { id: "w_51AdefV30", titel: "Bremen führt als erstes Bundesland KI-Chatbot im Unterricht ein", quelle: "SAT.1 REGIONAL", hinweis: "Der Beitrag zeigt den Start in Bremen, nicht in Baden-Württemberg." },
   },
 ];
+
+const worte = process.env.NEXT_PUBLIC_SPRACHE === "en" ? require("./en/praxis.json") : null;
+export const praxisKategorien = uebersetzt(kategorienDeutsch, worte);
+export const praxisBeispiele = uebersetzt(beispieleDeutsch, worte);

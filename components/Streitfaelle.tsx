@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { PuzzleEinheit } from "@/types";
 import { CATEGORY_LABELS } from "@/types";
 import { konfidenzLabel, modellZuordnung } from "@/lib/scoring";
+import { tx } from "@/lib/sprache";
 
 /** Höchstens so viele Streitfälle werden nacheinander gezeigt. */
 const MAX_FAELLE = 5;
@@ -90,24 +91,24 @@ export default function Streitfaelle({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Streitfälle: ${einheit.title}`}
+      aria-label={tx(`Streitfälle: ${einheit.title}`, `Points of dispute: ${einheit.title}`)}
       className="fixed inset-0 z-50 overflow-y-auto bg-paper"
     >
       <div className="mx-auto flex min-h-full max-w-[64rem] flex-col px-5 py-6 sm:px-10 sm:py-8">
         <div className="flex items-center justify-between gap-4 text-sm text-ink-2">
           <span>
-            {einheit.title} · Streitfall{" "}
+            {einheit.title} {tx("· Streitfall", "· Point of dispute")}{" "}
             <span className="tnum">
-              {index + 1} von {faelle.length}
+              {index + 1} {tx("von", "of")} {faelle.length}
             </span>{" "}
-            · {n} {n === 1 ? "Person" : "Personen"}
+            · {n} {n === 1 ? tx("Person", "person") : tx("Personen", "people")}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="min-h-11 rounded-[5px] border-2 border-rule px-3 py-2 font-semibold text-ink hover:border-ink"
           >
-            Beenden (Esc)
+            {tx("Beenden (Esc)", "End (Esc)")}
           </button>
         </div>
 
@@ -115,7 +116,7 @@ export default function Streitfaelle({
           <p className="text-sm text-ink-2">
             {CATEGORY_LABELS[task.category]}
             {task.kontext &&
-              ` · ${task.kontext === "studium" ? "im Studium" : "im Beruf danach"}`}
+              ` · ${task.kontext === "studium" ? tx("im Studium", "during your studies") : tx("im Beruf danach", "in the job afterward")}`}
           </p>
           <h2 className="mt-2 font-display text-[clamp(2rem,5.5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-ink">
             {task.title}
@@ -126,10 +127,9 @@ export default function Streitfaelle({
 
           {phase === 0 && (
             <p className="mt-10 font-display text-[clamp(1.4rem,3vw,2rem)] font-semibold text-akzent">
-              Wie hat sich die Klasse entschieden?
+              {tx("Wie hat sich die Klasse entschieden?", "How did the class decide?")}
               <span className="mt-1 block text-[1rem] font-normal text-ink-2">
-                Schätzt, bevor ihr weiterklickt: Mensch oder KI, und wie
-                knapp?
+                {tx("Schätzt, bevor ihr weiterklickt: Mensch oder KI, und wie knapp?", "Guess before you click on: human or AI, and how close was it?")}
               </span>
             </p>
           )}
@@ -139,7 +139,7 @@ export default function Streitfaelle({
               <div
                 className="flex h-14 w-full overflow-hidden bg-paper-2 sm:h-20"
                 role="img"
-                aria-label={`${fall.mensch} Mensch, ${fall.ki} KI`}
+                aria-label={tx(`${fall.mensch} Mensch, ${fall.ki} KI`, `${fall.mensch} human, ${fall.ki} AI`)}
               >
                 <span
                   className="flex items-center justify-start bg-mensch pl-3 font-display text-lg font-semibold text-paper transition-all duration-500 sm:text-2xl"
@@ -157,13 +157,12 @@ export default function Streitfaelle({
                 </span>
               </div>
               <div className="mt-2 flex justify-between text-sm font-semibold text-ink-2">
-                <span>Mensch</span>
-                <span>KI</span>
+                <span>{tx("Mensch", "Human")}</span>
+                <span>{tx("KI", "AI")}</span>
               </div>
               {phase === 1 && (
                 <p className="prose-text mt-6 text-ink">
-                  Eine Person von jeder Seite: Warum habt ihr so entschieden?
-                  Was würde euch umstimmen?
+                  {tx("Eine Person von jeder Seite: Warum habt ihr so entschieden? Was würde euch umstimmen?", "One person from each side: why did you decide that way? What would change your mind?")}
                 </p>
               )}
             </div>
@@ -172,8 +171,8 @@ export default function Streitfaelle({
           {phase === 2 && (
             <div className="mt-8 max-w-[44rem] rounded-[5px] border-2 border-rule bg-paper-2 p-5">
               <p className="font-display text-xl font-semibold text-ink">
-                Das Modell:{" "}
-                {modell === "ki" ? "eher KI" : "eher Mensch"}
+                {tx("Das Modell:", "The model:")}{" "}
+                {modell === "ki" ? tx("eher KI", "more AI") : tx("eher Mensch", "more human")}
               </p>
               <p className="mt-1 font-prose text-ink-2">
                 {konfidenzLabel(task.kiEignung)}
@@ -181,8 +180,7 @@ export default function Streitfaelle({
               <p className="prose-text mt-2 text-ink">{task.warum}</p>
               {task.ueberraschend && (
                 <p className="mt-3 text-sm font-semibold text-ink">
-                  Überraschend: Hier führt „Verwaltung = KI, Beziehung =
-                  Mensch“ in die Irre.
+                  {tx("Überraschend: Hier führt „Verwaltung = KI, Beziehung = Mensch“ in die Irre.", "Surprising: here “administration = AI, relationships = human” leads you astray.")}
                 </p>
               )}
             </div>
@@ -196,7 +194,7 @@ export default function Streitfaelle({
             disabled={index === 0 && phase === 0}
             className="min-h-12 rounded-[7px] border-2 border-ink px-5 py-2.5 text-base font-semibold text-ink hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-2 disabled:hover:bg-transparent"
           >
-            ← Zurück
+            {tx("← Zurück", "← Back")}
           </button>
           <button
             type="button"
@@ -204,12 +202,12 @@ export default function Streitfaelle({
             className="min-h-12 rounded-[7px] border-[3px] border-ink bg-ink px-6 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
           >
             {letzterSchritt
-              ? "Fertig"
+              ? tx("Fertig", "Done")
               : phase === 0
-                ? "Verteilung zeigen"
+                ? tx("Verteilung zeigen", "Show the split")
                 : phase === 1
-                  ? "Einschätzung des Modells zeigen"
-                  : "Nächster Streitfall"}{" "}
+                  ? tx("Einschätzung des Modells zeigen", "Show the model's rating")
+                  : tx("Nächster Streitfall", "Next point of dispute")}{" "}
             →
           </button>
         </div>

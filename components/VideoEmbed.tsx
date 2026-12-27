@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { tx } from "@/lib/sprache";
 
 /**
  * Datenschutzfreundliche YouTube-Einbettung: Erst nach Klick wird
@@ -41,7 +42,7 @@ export default function VideoEmbed({
             </span>
             <span className="font-display text-base font-semibold text-ink">{titel}</span>
             <span className="font-prose text-sm text-ink-2">
-              Klick lädt das Video von YouTube (datensparsam, ohne Cookies)
+              {tx("Klick lädt das Video von YouTube (datensparsam, ohne Cookies)", "Click to load the video from YouTube (privacy-friendly, no cookies)")}
             </span>
           </button>
         )}
