@@ -4,7 +4,7 @@ import { BLAU, BLECH, BLECH_TIEF, GELB, GRUEN, NACHT, ORANGE, ROT, WEISS } from 
 
 const HAUT = "#b87a56";
 export function titelbild() {
-  F(R(-4, -4, 408, 200), "#8a76cf");
+  F(R(-4, -4, 408, 258), "#8a76cf");
   for (let j = 0; j < 4; j += 1) for (let i = 0; i < 10; i += 1) F(R(-20 + i * 46 - (j % 2) * 22, 62 + j * 34, 43, 31), (i * 3 + j * 7) % 19 === 4 ? "#f0c9a0" : "#a493dd");
   // Regalbrett, oben angeschnitten
   A(R(196, 34, 212, 8), "#a8764a");
