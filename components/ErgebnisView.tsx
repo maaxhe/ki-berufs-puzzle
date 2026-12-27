@@ -295,8 +295,9 @@ export default function ErgebnisView({
           {tx("Ergebnis:", "Result:")} {beruf.title}
         </p>
         <p className="mt-3 font-display text-[clamp(1.8rem,4.5vw,2.7rem)] font-semibold leading-[1.1] tracking-[-0.015em] text-ink">
+          {tx("", "You sorted ")}
           <span className="tnum">{richtig}</span> {tx("von", "of")}{" "}
-          <span className="tnum">{eindeutig}</span> {tx("eindeutigen Aufgaben hast du wie das Modell sortiert.", "clear tasks you sorted the way the model did.")}
+          <span className="tnum">{eindeutig}</span> {tx("eindeutigen Aufgaben hast du wie das Modell sortiert.", "clear tasks the way the model did.")}
         </p>
         <p className="prose-text mt-3 text-ink">
           {abweichungen === 0
@@ -331,7 +332,7 @@ export default function ErgebnisView({
           {tx("Du hast", "You gave")} <span className="tnum">{userMaschine}</span> {tx("von", "of")}{" "}
           <span className="tnum">{total}</span> {tx("Aufgaben der KI zugeordnet. Über alle Aufgaben gemittelt schätzt das Modell", "tasks to AI. Averaged over all tasks, the model rates")}{" "}
           <span className="font-semibold">{beruf.title}</span> {tx("als", "as")}{" "}
-          <span className="font-semibold">{STUFE_TEXT[stufe]}</span>{" "}
+          <span className="font-semibold">{tx("", "“")}{STUFE_TEXT[stufe]}{tx("", "”")}</span>{" "}
           {tx("ein, im Vergleich zu den anderen Berufen.", "compared with the other jobs.")}
         </p>
         <p className="mt-4 border-l-2 border-akzent pl-4 font-prose text-[0.95rem] leading-relaxed text-ink-2">
