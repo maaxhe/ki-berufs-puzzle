@@ -34,7 +34,7 @@ export default function Fahrplan() {
           <span className="halt-text">Danach siehst du, wie Arbeitsmarktforschung dieselben Aufgaben einschätzt.</span>
         </div>
       </li>
-      <li>
+      <li data-lehrkraft="">
         <a className="halt" href="https://coxilab.de/handzeichen/" target="_blank" rel="noopener">
           <span className="halt-titel">4. Mit Handzeichen nachbesprechen ↗</span>
           <span className="halt-text">Zu jedem Beruf gibt es eine Umfrage: Ob KI es auch soll, ist Meinungssache.</span>

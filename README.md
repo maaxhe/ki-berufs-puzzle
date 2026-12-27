@@ -22,7 +22,7 @@ Die konkreten Vergleichswerte stehen im Tool bei jedem Beruf.
 
 `components/Stufe.tsx` zeigt auf der Startseite je Klasse einen eigenen Einstieg: 5/6 `KleinerOrt` (`data/orte.ts`, Bild in
 `OrtBild.tsx`, gezeichnet in `components/papier/`), 7 bis 10 `Interessen` (`data/interessen.ts`), Oberstufe `Rechenregel`. Die Wahl liegt wie auf coxilab.de
-nur im Browser (`coxilab-stufe`), `?stufe=unter|mittel|ober` geht vor. Nichts davon geht an den Server.
+nur im Browser (`coxilab-stufe`), `?stufe=unter|mittel|ober` geht vor. Nichts davon geht an den Server. Links für Schüler:innen nutzen `?k=f|w|s`: `public/klasse.js` sperrt dann Klassenwahl und Wege zu anderen Werkzeugen (gleiche Datei in allen Werkzeugen, erklärt in der README von coxilab).
 
 Die Bilder sind Papierschnitt, dieselbe Technik wie auf den anderen Unterrichtsseiten von coxilab.de: `feder.js` und `leute.js`
 stammen aus der gemeinsamen Vorlage, `kueche.js`, `hof.js` und `titelbild.js` gehören zum Puzzle. „Eine Maschine“ zeigt immer ein

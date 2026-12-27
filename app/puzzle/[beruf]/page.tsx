@@ -54,7 +54,7 @@ export default async function PuzzlePage({
       <VerwandteBox verwandte={verwandtBerufe[beruf.slug]} />
 
       {ROBOTER_BERUFE.includes(beruf.slug) && (
-        <aside className="mx-auto mb-10 max-w-3xl px-4">
+        <aside data-lehrkraft="" className="mx-auto mb-10 max-w-3xl px-4">
           <div className="rounded-[5px] border-2 border-black/10 p-4 text-sm dark:border-white/15">
             <p className="font-semibold">Wie lernen Roboter eigentlich?</p>
             <p className="mt-1 opacity-80">

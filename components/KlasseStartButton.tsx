@@ -8,7 +8,7 @@ export default function KlasseStartButton() {
   const klasse = useKlasse();
   if (klasse) return null;
   return (
-    <div className="mt-7">
+    <div data-lehrkraft="" className="mt-7">
       <Link
         href="/klasse"
         className="inline-flex min-h-12 items-center rounded-[7px] border-[3px] border-ink bg-ink px-6 py-2.5 text-lg font-bold text-paper transition-colors hover:bg-paper hover:text-ink"

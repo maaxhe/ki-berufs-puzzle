@@ -61,6 +61,7 @@ export default function Header() {
   const klasseLink = !klasse && (
     <Link
       href="/klasse"
+      data-lehrkraft=""
       aria-current={klasseAktiv ? "page" : undefined}
       className="inline-flex min-h-11 shrink-0 items-center rounded-[7px] border-[3px] border-ink bg-ink px-4 py-1.5 text-[0.95rem] font-bold leading-none text-paper transition-colors hover:bg-paper hover:text-ink"
     >
@@ -72,6 +73,7 @@ export default function Header() {
   const werkzeugeLink = process.env.NEXT_PUBLIC_PORTAL_URL && (
     <a
       href={process.env.NEXT_PUBLIC_PORTAL_URL}
+      data-lehrkraft=""
       className="inline-flex min-h-11 shrink-0 items-center rounded-[7px] border-2 border-rule px-3 py-1 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
     >
       ← Werkzeuge
@@ -80,7 +82,7 @@ export default function Header() {
 
   // Gleiche Kopfzeile wie bei Dilemma und KI und Bias: Name links, rechts coxilab und Für Lehrkräfte.
   const kopfLinks = (
-    <nav className="flex shrink-0 items-center gap-5 text-[1.05rem]" aria-label="coxilab und Lehrkräfte">
+    <nav className="flex shrink-0 items-center gap-5 text-[1.05rem]" data-lehrkraft="" aria-label="coxilab und Lehrkräfte">
       <Link href="/lehrkraefte" className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-ink">
         Für Lehrkräfte
       </Link>
