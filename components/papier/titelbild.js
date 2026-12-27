@@ -1,5 +1,5 @@
 // Titelbild, 400 × 250: Die Köchin schneidet von Hand und behält den Roboterarm am Suppentopf im Auge.
-import { A, F, INK, K, P, R, T } from "./feder.js";
+import { A, F, INK, K, P, R, T, muster } from "./feder.js";
 import { BLAU, BLECH, BLECH_TIEF, GELB, GRUEN, NACHT, ORANGE, ROT, WEISS } from "./gemein.js";
 
 const HAUT = "#b87a56";
@@ -11,7 +11,7 @@ export function titelbild() {
   A("M214 34V8C214 4 238 4 238 8V34Z", GRUEN); F(R(216, 14, 20, 11), WEISS); A("M248 34L244 6H278L274 34Z", GELB); A(R(286, 4, 20, 30), "#d98a5a"); A("M318 34C308 8 324 6 324 -4H344C344 6 360 10 350 34Z", "#efe6d2");
   // Köchin, groß und vorn
   A("M56 122C70 104 142 104 158 122C176 146 174 180 172 216H42C40 180 40 146 56 122Z", "#f1ead9");
-  A("M74 134C92 146 122 146 140 134L152 216H60Z", BLAU); T("M75 136L82 108M139 136L132 108", 5, BLAU);
+  muster("M74 134C92 146 122 146 140 134L152 216H60Z", BLAU, "streifen", { tinte: "#345c82", weite: 11, dreh: 3 }); T("M75 136L82 108M139 136L132 108", 5, BLAU);
   F("M66 74C48 78 44 108 56 122C66 118 76 108 78 96Z", "#241a1c"); 
   A(P([94, 92], [120, 92], [124, 114], [107, 122], [90, 114]), "#a56a48");
   A("M74 66C74 34 138 34 138 66C138 92 126 106 107 106S74 92 74 66Z", HAUT);
