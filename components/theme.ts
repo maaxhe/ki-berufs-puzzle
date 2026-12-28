@@ -5,6 +5,12 @@ const KEY = "puz-theme";
 export const currentTheme = (): Theme =>
   typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 
+const horcher = new Set<() => void>();
+export const onThemeChange = (f: () => void) => {
+  horcher.add(f);
+  return () => void horcher.delete(f);
+};
+
 export const setTheme = (t: Theme) => {
   document.documentElement.setAttribute("data-theme", t);
   try {
@@ -12,4 +18,5 @@ export const setTheme = (t: Theme) => {
   } catch {
     /* ohne Speicher gilt die Wahl nur für diese Sitzung */
   }
+  horcher.forEach((f) => f());
 };

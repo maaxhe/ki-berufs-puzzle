@@ -65,13 +65,18 @@ Alles gibt es auf Deutsch und auf Englisch, die englische Fassung unter `/en` (a
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # Produktions-Build, beide Sprachen
-npm test         # prüft, dass der Raumdienst nur Summen speichert
+npm test         # Raumdienst (speichert nur Summen, übersteht kaputte Anfragen) und Übersetzungen
 ```
 
 Next.js (App Router) · TypeScript · Tailwind CSS · dnd-kit.
 
-## Deployment
+## Hochladen
 
-Für Netlify vorbereitet (`netlify.toml` mit `@netlify/plugin-nextjs`). Repo mit
-Netlify verbinden, keine Umgebungsvariablen nötig – alle Daten liegen statisch in
-`data/berufe.ts`.
+coxilab.de/jobs läuft auf Maxims Server hinter nginx: die Seite als pm2-Prozess `jobs-coxilab`, der Raumdienst (`raumdienst/`) als `berufs-raum`.
+Netlify (Projekt `ki-puzzle`, `netlify.toml`) baut bei jedem Merge zusätzlich eine eigene Fassung. coxilab.de ändert sich dadurch nicht.
+
+1. `npm ci`, dann `npm test`, `npm run lint`, `npm run typecheck`. Schlägt etwas fehl, geht nichts hoch.
+2. Mit den Umgebungsvariablen für coxilab.de (`BASE_PATH`, siehe `scripts/bauen.mjs`) bauen: `npm run build`.
+3. `.next`, `public` (mit `public/en`), `package.json` und `package-lock.json` zusammen hochladen. Hat sich `package-lock.json` geändert,
+   auf dem Server `npm ci --omit=dev`, sonst läuft dort die alte Next-Fassung weiter.
+4. Neu starten. `raeume.json`, `statistik.json` und `lehrkraft-passwoerter.txt` auf dem Server nie überschreiben.
