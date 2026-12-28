@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { currentTheme, setTheme, type Theme } from "@/components/theme";
+import { useEffect, useSyncExternalStore } from "react";
+import { currentTheme, onThemeChange, setTheme } from "@/components/theme";
 import { EN, tx } from "@/lib/sprache";
 import { linkMitSprache, wechsleSprache } from "@/lib/sprachwechsel";
 import "./CoxilabLeiste.css";
@@ -30,8 +30,7 @@ const Mond = () => (
 );
 
 export default function CoxilabLeiste() {
-  const [theme, setT] = useState<Theme>("light");
-  useEffect(() => setT(currentTheme()), []);
+  const theme = useSyncExternalStore(onThemeChange, currentTheme, () => "light");
   useEffect(() => {
     if (!EN) return;
     const mitnehmen = (e: Event) => {
@@ -45,10 +44,6 @@ export default function CoxilabLeiste() {
     return () => arten.forEach((art) => document.removeEventListener(art, mitnehmen, true));
   }, []);
 
-  const wahl = (t: Theme) => {
-    setTheme(t);
-    setT(t);
-  };
   const liste = (
     <ul>
       {LINIEN.map((l) => (
@@ -71,11 +66,11 @@ export default function CoxilabLeiste() {
         <i>{tx("EN", "DE")}</i>
       </button>
       <div className="cx-theme" role="group" aria-label={tx("Farbschema", "Color scheme")}>
-        <button type="button" aria-pressed={theme === "light"} onClick={() => wahl("light")} title={tx("Hell", "Light")} aria-label={tx("Hell", "Light")}>
+        <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")} title={tx("Hell", "Light")} aria-label={tx("Hell", "Light")}>
           <Sonne />
           <span>{tx("Hell", "Light")}</span>
         </button>
-        <button type="button" aria-pressed={theme === "dark"} onClick={() => wahl("dark")} title={tx("Dunkel", "Dark")} aria-label={tx("Dunkel", "Dark")}>
+        <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")} title={tx("Dunkel", "Dark")} aria-label={tx("Dunkel", "Dark")}>
           <Mond />
           <span>{tx("Dunkel", "Dark")}</span>
         </button>

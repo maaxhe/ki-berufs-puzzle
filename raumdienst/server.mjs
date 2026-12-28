@@ -42,12 +42,18 @@ const rooms = new Map();
 try {
   const raw = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   for (const r of raw) rooms.set(r.code, { ...r, codes: new Map(r.codes) });
-} catch {
-  /* erster Start */
+} catch (e) {
+  // Lässt sich die Datei nicht lesen, bleibt sie als raeume.json.kaputt-ZEIT liegen und wird nicht überschrieben
+  if (e.code !== "ENOENT") {
+    fs.renameSync(DATA_FILE, `${DATA_FILE}.kaputt-${Date.now()}`);
+    console.error(`${DATA_FILE} ließ sich nicht lesen: ${e.message}`);
+  }
 }
 const save = () => {
   try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify([...rooms.values()].map((r) => ({ ...r, codes: [...r.codes] }))));
+    // Erst in eine Temp-Datei, dann umbenennen: Ein Absturz mitten im Schreiben zerstört die Räume nicht
+    fs.writeFileSync(`${DATA_FILE}.tmp`, JSON.stringify([...rooms.values()].map((r) => ({ ...r, codes: [...r.codes] }))));
+    fs.renameSync(`${DATA_FILE}.tmp`, DATA_FILE);
   } catch (e) {
     console.error("save failed", e.message);
   }
@@ -192,7 +198,8 @@ const readBody = (req) =>
     });
     req.on("end", () => {
       try {
-        resolve(JSON.parse(data || "{}"));
+        const v = JSON.parse(data || "{}");
+        resolve(v && typeof v === "object" ? v : {});
       } catch {
         resolve({});
       }
@@ -204,127 +211,137 @@ const sameKey = (a, b) => {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };
 
-http
-  .createServer(async (req, res) => {
-    const origin = req.headers.origin;
-    const ip = String(req.headers["x-real-ip"] || req.socket.remoteAddress);
-    if (req.method === "OPTIONS") {
-      res.writeHead(204, {
-        "Access-Control-Allow-Origin": origin && ORIGINS.includes(origin) ? origin : "",
-        "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type,X-Host-Key",
-        Vary: "Origin",
-      });
-      return res.end();
-    }
-    const url = new URL(req.url || "/", "http://x");
-    const parts = url.pathname.split("/").filter(Boolean); // ["raeume", CODE, "codes"]
-    sweep();
+const bearbeite = async (req, res) => {
+  const origin = req.headers.origin;
+  const ip = String(req.headers["x-real-ip"] || req.socket.remoteAddress);
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": origin && ORIGINS.includes(origin) ? origin : "",
+      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type,X-Host-Key",
+      Vary: "Origin",
+    });
+    return res.end();
+  }
+  // „//“ und andere kaputte Adressen: Ohne diese Prüfung wirft new URL
+  if (!URL.canParse(req.url || "/", "http://x")) return send(res, 400, { error: "ungültige Adresse" }, origin);
+  const url = new URL(req.url || "/", "http://x");
+  const parts = url.pathname.split("/").filter(Boolean); // ["raeume", CODE, "codes"]
+  sweep();
 
-    if (url.pathname === "/health") return send(res, 200, { ok: true, rooms: rooms.size, einheiten: stats.size }, origin);
+  if (url.pathname === "/health") return send(res, 200, { ok: true, rooms: rooms.size, einheiten: stats.size }, origin);
 
-    // Statistik: /statistik/<b|s>.<slug>
-    if (parts[0] === "statistik" && parts.length === 2) {
-      const einheit = parts[1];
-      if (!FOKUS_RE.test(einheit)) return send(res, 400, { error: "ungültige Einheit" }, origin);
-      if (req.method === "GET") return send(res, 200, summenVon(einheit), origin);
-      if (req.method === "POST") {
-        if (limited(ip, "stats", 120, 10 * 60 * 1000)) return send(res, 429, { error: "zu schnell" }, origin);
-        const body = await readBody(req);
-        const neu = pruefe(body);
-        if (Object.keys(neu.z).length === 0) return send(res, 400, { error: "keine Zuordnung" }, origin);
-        // Der Browser merkt sich selbst, was er zuletzt geschickt hat, und schickt es als „vorher“ mit.
-        // So ersetzt ein zweiter Versuch den ersten, ohne dass der Server jemanden wiedererkennen muss.
-        const vorher = pruefe(body.vorher);
-        let summen = stats.get(einheit);
-        if (!summen) {
-          if (stats.size >= MAX_EINHEITEN) return send(res, 503, { error: "Dienst ist voll" }, origin);
-          stats.set(einheit, (summen = { n: 0, tasks: {} }));
-        }
-        if (Object.keys(vorher.z).length > 0 && summen.n > 0) zaehle(summen, vorher, -1);
-        else summen.n += 1;
-        zaehle(summen, neu, 1);
-        statsDirty = true;
-        return send(res, 200, summen, origin);
+  // Statistik: /statistik/<b|s>.<slug>
+  if (parts[0] === "statistik" && parts.length === 2) {
+    const einheit = parts[1];
+    if (!FOKUS_RE.test(einheit)) return send(res, 400, { error: "ungültige Einheit" }, origin);
+    if (req.method === "GET") return send(res, 200, summenVon(einheit), origin);
+    if (req.method === "POST") {
+      if (limited(ip, "stats", 120, 10 * 60 * 1000)) return send(res, 429, { error: "zu schnell" }, origin);
+      const body = await readBody(req);
+      const neu = pruefe(body);
+      if (Object.keys(neu.z).length === 0) return send(res, 400, { error: "keine Zuordnung" }, origin);
+      // Der Browser merkt sich selbst, was er zuletzt geschickt hat, und schickt es als „vorher“ mit.
+      // So ersetzt ein zweiter Versuch den ersten, ohne dass der Server jemanden wiedererkennen muss.
+      const vorher = pruefe(body.vorher);
+      let summen = stats.get(einheit);
+      if (!summen) {
+        if (stats.size >= MAX_EINHEITEN) return send(res, 503, { error: "Dienst ist voll" }, origin);
+        stats.set(einheit, (summen = { n: 0, tasks: {} }));
       }
+      if (Object.keys(vorher.z).length > 0 && summen.n > 0) zaehle(summen, vorher, -1);
+      else summen.n += 1;
+      zaehle(summen, neu, 1);
+      statsDirty = true;
+      return send(res, 200, summen, origin);
     }
+  }
 
-    if (parts[0] !== "raeume") return send(res, 404, { error: "not found" }, origin);
+  if (parts[0] !== "raeume") return send(res, 404, { error: "not found" }, origin);
 
-    if (req.method === "POST" && parts.length === 1) {
-      if (limited(ip, "create", 10, 60 * 60 * 1000)) return send(res, 429, { error: "zu viele Räume" }, origin);
+  if (req.method === "POST" && parts.length === 1) {
+    if (limited(ip, "create", 10, 60 * 60 * 1000)) return send(res, 429, { error: "zu viele Räume" }, origin);
+    if (rooms.size >= MAX_ROOMS) return send(res, 503, { error: "Dienst ist voll" }, origin);
+    const code = newCode();
+    if (!code) return send(res, 503, { error: "kein freier Code" }, origin);
+    const room = { code, hostKey: crypto.randomBytes(16).toString("hex"), createdAt: Date.now(), codes: new Map() };
+    rooms.set(code, room);
+    save();
+    return send(res, 201, { code, hostKey: room.hostKey }, origin);
+  }
+
+  // Lehrkraft übernimmt mit ihrem Passwort die Leitung eines Raums. Gibt es den Raum noch nicht, wird er angelegt.
+  if (req.method === "POST" && parts[2] === "leitung" && parts.length === 3) {
+    // Eng begrenzt, damit sich das Passwort nicht durchprobieren lässt.
+    if (limited(ip, "leitung", 8, 10 * 60 * 1000)) return send(res, 429, { error: "Zu viele Versuche, bitte später noch einmal" }, origin);
+    const body = await readBody(req);
+    const passwoerter = lehrkraftPasswoerter();
+    if (passwoerter.length === 0) return send(res, 503, { error: "Anmeldung für Lehrkräfte ist nicht eingerichtet" }, origin);
+    const eingabe = String(body.passwort || "");
+    // Alle Passwörter prüfen, nicht beim ersten Treffer abbrechen.
+    const stimmt = passwoerter.map((p) => sameKey(eingabe, p)).some(Boolean);
+    if (!stimmt) return send(res, 403, { error: "Passwort stimmt nicht" }, origin);
+    const code = (parts[1] || "").toUpperCase();
+    if (!RAUM_RE.test(code)) return send(res, 400, { error: "Raumcode besteht aus 4 Zeichen" }, origin);
+    let r = rooms.get(code);
+    let neu = false;
+    if (!r) {
       if (rooms.size >= MAX_ROOMS) return send(res, 503, { error: "Dienst ist voll" }, origin);
-      const code = newCode();
-      if (!code) return send(res, 503, { error: "kein freier Code" }, origin);
-      const room = { code, hostKey: crypto.randomBytes(16).toString("hex"), createdAt: Date.now(), codes: new Map() };
-      rooms.set(code, room);
+      r = { code, hostKey: crypto.randomBytes(16).toString("hex"), createdAt: Date.now(), codes: new Map() };
+      rooms.set(code, r);
+      neu = true;
       save();
-      return send(res, 201, { code, hostKey: room.hostKey }, origin);
     }
+    return send(res, neu ? 201 : 200, { code, hostKey: r.hostKey, neu }, origin);
+  }
 
-    // Lehrkraft übernimmt mit ihrem Passwort die Leitung eines Raums. Gibt es den Raum noch nicht, wird er angelegt.
-    if (req.method === "POST" && parts[2] === "leitung" && parts.length === 3) {
-      // Eng begrenzt, damit sich das Passwort nicht durchprobieren lässt.
-      if (limited(ip, "leitung", 8, 10 * 60 * 1000)) return send(res, 429, { error: "Zu viele Versuche, bitte später noch einmal" }, origin);
-      const body = await readBody(req);
-      const passwoerter = lehrkraftPasswoerter();
-      if (passwoerter.length === 0) return send(res, 503, { error: "Anmeldung für Lehrkräfte ist nicht eingerichtet" }, origin);
-      const eingabe = String(body.passwort || "");
-      // Alle Passwörter prüfen, nicht beim ersten Treffer abbrechen.
-      const stimmt = passwoerter.map((p) => sameKey(eingabe, p)).some(Boolean);
-      if (!stimmt) return send(res, 403, { error: "Passwort stimmt nicht" }, origin);
-      const code = (parts[1] || "").toUpperCase();
-      if (!RAUM_RE.test(code)) return send(res, 400, { error: "Raumcode besteht aus 4 Zeichen" }, origin);
-      let r = rooms.get(code);
-      let neu = false;
-      if (!r) {
-        if (rooms.size >= MAX_ROOMS) return send(res, 503, { error: "Dienst ist voll" }, origin);
-        r = { code, hostKey: crypto.randomBytes(16).toString("hex"), createdAt: Date.now(), codes: new Map() };
-        rooms.set(code, r);
-        neu = true;
-        save();
-      }
-      return send(res, neu ? 201 : 200, { code, hostKey: r.hostKey, neu }, origin);
-    }
+  const room = rooms.get((parts[1] || "").toUpperCase());
+  if (!room) return send(res, 404, { error: "Raum nicht gefunden oder abgelaufen" }, origin);
 
-    const room = rooms.get((parts[1] || "").toUpperCase());
-    if (!room) return send(res, 404, { error: "Raum nicht gefunden oder abgelaufen" }, origin);
+  // Schüler:in schickt Klassencode. clientId = Zufallsnummer nur für diesen Raum, damit erneutes Senden desselben Berufs ersetzt statt verdoppelt.
+  if (req.method === "POST" && parts[2] === "codes") {
+    if (limited(ip, "submit", 60, 10 * 60 * 1000)) return send(res, 429, { error: "zu schnell" }, origin);
+    const body = await readBody(req);
+    const code = String(body.code || "").trim();
+    const clientId = String(body.clientId || "").slice(0, 40);
+    if (!CODE_RE.test(code) || !clientId) return send(res, 400, { error: "ungültiger Code" }, origin);
+    // Schlüssel = Browser + Beruf/Studiengang: Eine neue Bewertung desselben Berufs ersetzt die alte, andere Berufe kommen dazu.
+    const key = `${clientId}:${code.split(".").slice(0, 2).join(".")}`;
+    if (!room.codes.has(key) && room.codes.size >= MAX_CODES) return send(res, 409, { error: "Raum ist voll" }, origin);
+    room.codes.set(key, code);
+    save();
+    return send(res, 201, { ok: true }, origin);
+  }
 
-    // Schüler:in schickt Klassencode. clientId = Zufallsnummer nur für diesen Raum, damit erneutes Senden desselben Berufs ersetzt statt verdoppelt.
-    if (req.method === "POST" && parts[2] === "codes") {
-      if (limited(ip, "submit", 60, 10 * 60 * 1000)) return send(res, 429, { error: "zu schnell" }, origin);
-      const body = await readBody(req);
-      const code = String(body.code || "").trim();
-      const clientId = String(body.clientId || "").slice(0, 40);
-      if (!CODE_RE.test(code) || !clientId) return send(res, 400, { error: "ungültiger Code" }, origin);
-      // Schlüssel = Browser + Beruf/Studiengang: Eine neue Bewertung desselben Berufs ersetzt die alte, andere Berufe kommen dazu.
-      const key = `${clientId}:${code.split(".").slice(0, 2).join(".")}`;
-      if (!room.codes.has(key) && room.codes.size >= MAX_CODES) return send(res, 409, { error: "Raum ist voll" }, origin);
-      room.codes.set(key, code);
-      save();
-      return send(res, 201, { ok: true }, origin);
-    }
+  // Lehrkraft liest alle Codes (nur mit Host-Key).
+  if (req.method === "GET" && parts[2] === "codes") {
+    if (!sameKey(req.headers["x-host-key"] || "", room.hostKey)) return send(res, 403, { error: "Host-Key nötig" }, origin);
+    return send(res, 200, { codes: [...room.codes.values()], count: room.codes.size }, origin);
+  }
 
-    // Lehrkraft liest alle Codes (nur mit Host-Key).
-    if (req.method === "GET" && parts[2] === "codes") {
-      if (!sameKey(req.headers["x-host-key"] || "", room.hostKey)) return send(res, 403, { error: "Host-Key nötig" }, origin);
-      return send(res, 200, { codes: [...room.codes.values()], count: room.codes.size }, origin);
-    }
+  // Lehrkraft sperrt alle auf einen Beruf/Studiengang (fokus = "b.slug" / "s.slug") oder hebt die Sperre auf (null).
+  if (req.method === "POST" && parts[2] === "fokus") {
+    if (!sameKey(req.headers["x-host-key"] || "", room.hostKey)) return send(res, 403, { error: "Host-Key nötig" }, origin);
+    const body = await readBody(req);
+    const fokus = body.fokus == null ? null : String(body.fokus);
+    if (fokus !== null && !FOKUS_RE.test(fokus)) return send(res, 400, { error: "ungültiger Fokus" }, origin);
+    room.fokus = fokus;
+    save();
+    return send(res, 200, { ok: true, fokus }, origin);
+  }
 
-    // Lehrkraft sperrt alle auf einen Beruf/Studiengang (fokus = "b.slug" / "s.slug") oder hebt die Sperre auf (null).
-    if (req.method === "POST" && parts[2] === "fokus") {
-      if (!sameKey(req.headers["x-host-key"] || "", room.hostKey)) return send(res, 403, { error: "Host-Key nötig" }, origin);
-      const body = await readBody(req);
-      const fokus = body.fokus == null ? null : String(body.fokus);
-      if (fokus !== null && !FOKUS_RE.test(fokus)) return send(res, 400, { error: "ungültiger Fokus" }, origin);
-      room.fokus = fokus;
-      save();
-      return send(res, 200, { ok: true, fokus }, origin);
-    }
+  // Schüler:in prüft, ob der Raum existiert und ob die Lehrkraft gesperrt hat.
+  if (req.method === "GET" && parts.length === 2) return send(res, 200, { code: room.code, count: room.codes.size, fokus: room.fokus ?? null }, origin);
 
-    // Schüler:in prüft, ob der Raum existiert und ob die Lehrkraft gesperrt hat.
-    if (req.method === "GET" && parts.length === 2) return send(res, 200, { code: room.code, count: room.codes.size, fokus: room.fokus ?? null }, origin);
-
-    return send(res, 404, { error: "not found" }, origin);
-  })
+  return send(res, 404, { error: "not found" }, origin);
+};
+// Ein Fehler in einer Anfrage darf nie den ganzen Dienst beenden, sonst fliegen alle Klassen aus ihren Räumen
+http
+  .createServer((req, res) =>
+    bearbeite(req, res).catch((e) => {
+      console.error(e);
+      if (res.headersSent) res.end();
+      else send(res, 500, { error: "Serverfehler" });
+    }),
+  )
   .listen(PORT, "127.0.0.1", () => console.log(`berufs-raum on :${PORT}`));
