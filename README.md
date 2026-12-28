@@ -72,7 +72,8 @@ Next.js (App Router) · TypeScript · Tailwind CSS · dnd-kit.
 
 ## Hochladen
 
-Läuft auf Maxims Server hinter nginx, nicht auf Netlify: die Seite als pm2-Prozess `jobs-coxilab`, der Raumdienst (`raumdienst/`) als `berufs-raum`.
+coxilab.de/jobs läuft auf Maxims Server hinter nginx: die Seite als pm2-Prozess `jobs-coxilab`, der Raumdienst (`raumdienst/`) als `berufs-raum`.
+Netlify (Projekt `ki-puzzle`, `netlify.toml`) baut bei jedem Merge zusätzlich eine eigene Fassung. coxilab.de ändert sich dadurch nicht.
 
 1. `npm ci`, dann `npm test`, `npm run lint`, `npm run typecheck`. Schlägt etwas fehl, geht nichts hoch.
 2. Mit den Umgebungsvariablen für coxilab.de (`BASE_PATH`, siehe `scripts/bauen.mjs`) bauen: `npm run build`.
